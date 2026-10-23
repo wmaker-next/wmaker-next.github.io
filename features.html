@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0d10">
+  <link rel="canonical" href="https://wmaker-next.github.io/features.html">
+  <meta property="og:site_name" content="Window Maker: next">
+  <title>Features · Window Maker: next</title>
+  <meta name="description" content="The full feature tour of wmaker-next: performance, rendering, the launcher, tiling, window management, sound, session integration, utilities and IPC.">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="stylesheet" href="assets/style.css">
+  <meta property="og:title" content="Window Maker: next · features">
+  <meta property="og:description" content="Zero idle wakeups, per-workspace tiling, tab groups, a real launcher, dynamic window rules and the utilities: all regression-gated.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://wmaker-next.github.io/features.html">
+  <meta property="og:image" content="https://wmaker-next.github.io/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script src="assets/script.js" defer></script>
+</head>
+<body>
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="sitehead">
+    <div class="wrap bar">
+      <a class="brand" href="index.html">
+        <img src="assets/logo.png" alt="Window Maker: next logo" width="30" height="30" decoding="async">
+        Window Maker <span class="v">next</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="features.html" aria-current="page">Features</a>
+        <a href="build.html">Build</a>
+        <a class="ext" href="https://github.com/wmaker-next/wmaker-next">Source</a>
+        <a class="ext" href="https://windowmaker.org">Upstream</a>
+      </nav>
+    </div>
+  </header>
+
+  <aside class="dock" aria-label="Dock">
+    <a href="index.html" aria-label="Home">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16"/><path d="M3 9h18"/><path d="M6 6.5h.01M9 6.5h.01"/></svg>
+      <span class="tip">Home</span>
+    </a>
+    <a href="features.html" aria-current="page" aria-label="Features">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></svg>
+      <span class="tip">Features</span>
+    </a>
+    <a href="build.html" aria-label="Build">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7l5 5-5 5"/><path d="M12 17h7"/></svg>
+      <span class="tip">Build</span>
+    </a>
+    <a href="https://github.com/wmaker-next/wmaker-next" aria-label="Source code">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.7 11.7 0 0 0-6.2 0C6.6 2.8 5.6 3.1 5.6 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
+      <span class="tip">Source</span>
+    </a>
+    <a href="https://windowmaker.org" aria-label="Upstream Window Maker">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3.5 12h17M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/></svg>
+      <span class="tip">windowmaker.org</span>
+    </a>
+  </aside>
+
+  <main class="wrap" id="main">
+
+    <section class="pagehead">
+      <p class="eyebrow"><b>//</b> the full tour</p>
+      <h1>Features</h1>
+      <p class="lede">Everything on this page ships on <code>next</code> today. The rule of the branch: nothing lands without a drive-test that runs it under AddressSanitizer on a private Xvfb and asserts the result through EWMH atoms, not internal state.</p>
+      <nav class="toc" aria-label="Page sections">
+        <a href="#performance">Performance</a>
+        <a href="#rendering">Rendering</a>
+        <a href="#launcher">The launcher</a>
+        <a href="#tiling">Tiling</a>
+        <a href="#tabs">Tab groups</a>
+        <a href="#management">Window management</a>
+        <a href="#switcher">Switch panel</a>
+        <a href="#rules">Rules</a>
+        <a href="#workspaces">Workspaces</a>
+        <a href="#sound">Sound</a>
+        <a href="#integration">Session &amp; EWMH</a>
+        <a href="#utilities">Utilities</a>
+        <a href="#ipc">IPC</a>
+        <a href="#quality">Quality</a>
+      </nav>
+    </section>
+
+    <!-- ============ performance ============ -->
+    <section id="performance">
+      <h2><span class="no">01</span> Performance</h2>
+      <p class="lede">Measured, not vibes: <code>make bench</code> prints the numbers, and the regression tests fail the build if any of them drift back.</p>
+
+      <dl>
+        <div class="frow">
+          <dt>Zero idle CPU <span class="tagline">libev · epoll_wait</span></dt>
+          <dd>
+            <p>When nothing is happening, Window Maker does <strong>nothing</strong>. The event loop blocks in <code>epoll_wait()</code> and only returns when the X fd, the IPC socket, an inotify watch or a timer fires. Root pointer motion is not tracked at all, so with the default configuration the loop stays asleep even while you wave the mouse across an empty desktop. Defaults-file changes are noticed within about 100 ms through inotify instead.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Everything over xcb <span class="tagline">libX11 is gone entirely</span></dt>
+          <dd>
+            <p>Window Maker, libWINGs, WPrefs and the utility programs no longer link <strong>libX11</strong> at all: property and hint requests, event delivery, grabs, colours, cursors, selections and cut buffers all go through <strong>xcb</strong> on the shared connection, and the keyboard is driven entirely by <strong>libxkbcommon</strong>. Per-window property reads at startup are batched into a single server round-trip, so starting Window Maker, or taking over with <code>--replace</code> among many existing clients, is noticeably quicker, especially over a remote or high-latency display. WM text fields talk to fcitx5 and ibus through <strong>xcb-imdkit</strong>, with an xkbcommon compose-table fallback for dead keys. The only X11 headers left in the tree belong to the optional XSMP session-manager module.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Bounded cold boot <span class="tagline">pipelined atom batches</span></dt>
+          <dd>
+            <p>A cold boot stays within the 293 counted-reply budget (294 when built with xcb-screensaver; asserted by the drive suite in CI, with the fixed libxkbcommon keymap atom-name prefetch excluded from the count). The bulk is a pipelined <code>InternAtom</code> batch: one round-trip for many replies. A serial <code>GetProperty</code> or <code>XSync</code> sneaking back into the manage path trips the <a href="https://github.com/wmaker-next/wmaker-next/blob/next/test/roundtrip-drive.sh">regression assertion</a>.</p>
+            <p>Each managed client adds about 39 replies and 33 property reads, batched into a single round-trip per window, which is why adopting a busy existing session with <code>--replace</code> stays quick even over a remote display.</p>
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- ============ rendering ============ -->
+    <section id="rendering">
+      <h2><span class="no">02</span> Rendering &amp; display</h2>
+      <p class="lede">The 1990s rendering paths are gone. What remains is what modern X servers actually run.</p>
+
+      <dl>
+        <div class="frow">
+          <dt>Modern text rendering <span class="tagline">PangoCairo</span></dt>
+          <dd>
+            <p>Every pixel of text is shaped and rendered through <strong>PangoCairo</strong>: window titles, menus, OSD popups, help balloons and WINGs widget labels. Per-script font fallback and complex-script shaping work out of the box. Upstream <code>master</code> uses legacy Xft with no fallback.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>HiDPI that works <span class="tagline">Xft.dpi</span></dt>
+          <dd>
+            <p>Window decorations, dialogs and WPrefs scale with <code>Xft.dpi</code>. Set it once in <code>~/.Xresources</code> and everything follows. Change it at runtime and the stored scale updates live.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Modern image formats <span class="tagline">SVG · JPEG XL · HEIF · AVIF</span></dt>
+          <dd>
+            <p>Window icons load natively from SVG at the target pixel size, with no raster pre-conversion and no blurry scaling. A freedesktop hicolor-theme fallback covers the rest, and the SVG loader is optional (<code>librsvg</code>, <code>--disable-svg</code>). <code>wrlib</code> also decodes JPEG XL when libjxl is present, and HEIC and AVIF when libheif (≥ 1.15) is (<code>--disable-heif</code>), with the same loaders serving icons, wallpapers, themes and <code>wmiv</code>.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Workspace name as an OSD box <span class="tagline">one shared widget</span></dt>
+          <dd>
+            <p>The workspace name flashed on a switch is drawn in the same boxed style as the move/resize geometry readout and the key-chain prefix popup, from one shared OSD widget. Corner and edge positions anchor to the pointer head on multi-monitor layouts, so the popup follows the switch to the output it was triggered on.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Wallpaper-derived palette <span class="tagline">wmsetbg --dynamic-color</span></dt>
+          <dd>
+            <p>A bounded median-cut palette extractor in wrlib derives swatches from the loaded wallpaper, and <code>wmsetbg --dynamic-color</code> tints every UI role from the seed hue, Material You style. Surface fills use low saturation so a vivid wallpaper does not produce screaming titlebars, while the highlight accent uses full seed saturation. Monochrome wallpapers produce neutral grays. The palette is persisted and survives a restart. <code>wmsetbg</code> itself gained <code>--output</code> for per-monitor assignment, a <code>--mode</code> selector (tile, center, scale, fit, fill, solid_color), <code>--color</code> for solid backgrounds and <code>-X</code> to stretch one image across all heads.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Themable WINGs chrome <span class="tagline">WMGLOBAL color keys</span></dt>
+          <dd>
+            <p>Eight color keys in the <code>WMGLOBAL</code> domain override the built-in WINGs system colors, so WPrefs, the switch panel and every WINGs dialog retheme from one file: <code>DefaultBackColor</code>, <code>DarkGrayColor</code>, <code>TabColor</code>, <code>SelectionColor</code>, <code>TextFieldBackColor</code> and friends, as X11 color names or <code>#rrggbb</code>. Changes apply live, no restart. The defaults reader also accepts C-style <code>/* ... */</code> and <code>//</code> comments.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>RandR 1.5, no libXinerama <span class="tagline">multi-head done right</span></dt>
+          <dd>
+            <p>The <code>libXinerama</code> link dependency is gone. Multi-head geometry is authoritative via <strong>RandR 1.5 <code>GetMonitors</code></strong>, which returns each logical monitor's name, geometry and primary flag in one round trip and coalesces mirrored outputs server-side, and nested servers fall back to the XINERAMA extension through the <code>xcb-xinerama</code> module. <code>_NET_WM_FULLSCREEN_MONITORS</code> is supported, and the per-output resources walk is now confined to the hotplug path.</p>
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- ============ launcher ============ -->
+    <section id="launcher">
+      <h2><span class="no">03</span> The launcher</h2>
+      <p class="lede">The humble "Run..." dialog (now "Find...") grew into a real launcher. It starts apps, finds documents, does arithmetic and jumps to windows and workspaces, all from one input field.</p>
+
+      <dl>
+        <div class="frow">
+          <dt>It knows your apps <span class="tagline">XDG completion</span></dt>
+          <dd>
+            <p>The first word is matched against the <code>Name=</code> of every visible <code>.desktop</code> entry, case-insensitively, on top of the usual <code>$PATH</code> and filesystem completion. Type <code>fox&lt;Tab&gt;</code> and it finds Firefox and inserts its <code>Exec=</code> line with the field codes stripped. The application list is built on first use and refreshes itself when an applications directory changes, so a freshly installed package is picked up without restarting anything. Three matching modes: <code>substring</code> (default), <code>fuzzy</code> (<code>loff&lt;Tab&gt;</code> finds LibreOffice) and old-school <code>prefix</code>.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>It finds your documents <span class="tagline">and opens them right</span></dt>
+          <dd>
+            <p>When nothing matches an application, the dialog searches documents under the XDG Documents, Downloads and Desktop directories plus any extra roots in <code>RunDialogDocumentPaths</code>. A match opens with the file's default MIME handler, or <code>xdg-open</code> when none is known. A leading <code>?</code> forces document mode, so <code>?repo&lt;Tab&gt;</code> finds <em>Annual report.pdf</em> even if a <code>repo</code> binary exists. When several apps can open a document, the Right arrow drills into an open-with list.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Popup list with icons <span class="tagline">frecency ranking</span></dt>
+          <dd>
+            <p>When Tab finds several candidates, a borderless list pops up under the dialog with each match's icon, name and the command it would insert. Type to narrow, click to apply, double-click to run, Escape to get your typed text back. Launches are recorded in <code>RunFrecency</code> and a hits-decayed-by-age bonus folds into the ranking, so the things you actually use rise to the top.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Prefix modes <span class="tagline">= · # · @</span></dt>
+          <dd>
+            <p>Three prefixes turn the dialog into three tools:</p>
+<div class="wmwin term" data-copy-scope>
+  <div class="tbar"><span class="wbtn" title="Iconify">▨</span><span class="t">Find...: prefix modes</span></div>
+  <div class="tbody">
+<pre><span class="k">=</span>2+3 <span class="c"># arithmetic, result shows as you type</span>
+<span class="k">#</span>emacs <span class="c"># windows matching title or class, ## = this workspace</span>
+<span class="k">@</span>work <span class="c"># jump to workspace by name or index, @ws#term lists windows</span></pre>
+  </div>
+</div>
+            <p style="margin-top:12px">The calculator knows the usual operators, constants (pi, e, tau) and a shelf of functions from <code>sqrt</code> to <code>atan2</code>. Return dismisses without running anything, so <code>=2+3</code> just shows 5. Each prefix mode has its own history, and every mode can be turned off with a single default.</p>
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- ============ tiling ============ -->
+    <section id="tiling">
+      <h2><span class="no">04</span> Per-workspace tiling</h2>
+      <p class="lede">Opt-in tiling that coexists with the stacking workflow. Each workspace chooses.</p>
+      <dl>
+        <div class="frow">
+          <dt>Layouts <span class="tagline">float · tile · tileh · grid · monocle</span></dt>
+          <dd>
+            <p>Each workspace can carry one of five tiling layouts: <strong>tile</strong> (master column at a configurable ratio, the rest stacked to its right), <strong>tileh</strong> (horizontal master row), <strong>grid</strong> (near-square equal cells) and <strong>monocle</strong> (focused window on top of the stack), with <strong>float</strong> as the default no-op. Layout, master count and ratio persist in WMState per workspace, layouts honor the <code>WindowGap</code> spacing, and tiled windows reject client-initiated <code>ConfigureRequest</code>s so a client cannot fight the layout. Exempt individual apps with <code>NoTiling = YES</code>. Starting an interactive move or resize pops a tiled window out of the layout, deferred to the first drag motion, and reflows the rest around it.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Controls <span class="tagline">keybinds · IPC · menu</span></dt>
+          <dd>
+            <p>Shortcuts cycle the layout, swap its axis and rotate windows through the master slot, the Workspaces root menu gains a <strong>Layout</strong> submenu with Float, Tile, Tile wide, Grid and Monocle (a diamond marks the current layout), and the <code>set-layout</code> IPC verb drives it programmatically:</p>
+<div class="wmwin term" data-copy-scope>
+  <div class="tbar"><span class="wbtn" title="Iconify">▨</span><span class="t">sh: set a layout</span></div>
+  <div class="tbody">
+<pre><span class="p">$</span> wmakermsg set-layout tile workspace 2 <span class="c"># workspace 2, master column</span></pre>
+  </div>
+</div>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Shared-edge resize <span class="tagline">seam dragging</span></dt>
+          <dd>
+            <p>When two windows form a tiled pair (or four form a 2×2 grid), resizing through the shared edge moves the <strong>seam</strong> instead of resizing one window. The grabbed window grows while its partner shrinks, keeping the tiling intact. Pairing is automatic and geometry-based, and diagonal grabs move both seams at once. Off by default, easy to enable in WPrefs.</p>
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- ============ tabs ============ -->
+    <section id="tabs">
+      <h2><span class="no">05</span> Tab groups</h2>
+      <p class="lede">Several managed windows can share one on-screen frame slot.</p>
+      <dl>
+        <div class="frow">
+          <dt>Windows in one frame <span class="tagline">single cairo context</span></dt>
+          <dd>
+            <p>Tab windows together into a single frame and switch between them with a click on the titlebar segment. Only the active member is mapped, the others stay managed but unmapped. Segments paint through one cairo context for clean visual continuity: no per-window seams, no mismatched bevels.</p>
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- ============ window management ============ -->
+    <section id="management">
+      <h2><span class="no">06</span> Window management</h2>
+      <p class="lede">The stacking workflow, sharpened. Nothing here changes the default look, everything here is yours to switch on.</p>
+
+      <dl>
+        <div class="frow">
+          <dt>Edge-snap actions <span class="tagline">MoveToEdge · GrowToEdge · ShrinkToEdge</span></dt>
+          <dd>
+            <p>Three actions move, grow or shrink the focused window toward a screen edge, stopping at the nearest intervening window edge on the way. Each takes a direction, works as a keybind, a window-menu entry and through <code>wmakermsg action</code> (<code>MoveToEdge left</code>, with <code>NoSnap</code> variants for an unobstructed slide), and a <code>WindowGap</code> setting controls the margin left between the snapped window and its neighbors (0 = flush).</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Hot corners that fire <span class="tagline">even under fullscreen</span></dt>
+          <dd>
+            <p>Hot corners are driven by small InputOnly windows kept above all clients instead of root-window motion events, so a corner fires even when a maximized or fullscreen window covers it. The old root-motion tracking is gone entirely, which is one more reason the event loop can stay asleep. The Hot Corner Shortcut panel in WPrefs uses per-corner action pop-ups for the built-in actions (show desktop, show all, minimize all, switch workspace and lock), plus a Custom action... entry for any key binding name or shell command, so existing configurations keep working.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Arrange the titlebar <span class="tagline">TitlebarLeft / TitlebarRight</span></dt>
+          <dd>
+            <p>Buttons are no longer fixed to "miniaturize on the left, close on the right". Two arrays list which buttons appear in each cluster and in what order: <code>Miniaturize</code>, <code>Close</code>, <code>Maximize</code>, <code>Icon</code> and <code>Language</code>. The OPENSTEP look with the application icon in the titlebar is <code>(Icon) / (Miniaturize, Close)</code>. Styles can replace any button glyph with an image file, including the dotted X for edited documents, and <code>NewStyle = flat</code> plus the shipped red, amber and green sample pixmaps gives you a traffic-light cluster on a flat titlebar.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Fullscreen, findable <span class="tagline">Region snap submenu + keybind</span></dt>
+          <dd>
+            <p>The window menu's Region snap sub-menu starts with the Maximize and Fullscreen entries, and <code>ToggleFullscreenKey</code> does it from the keyboard, so clients that do not speak <code>_NET_WM_STATE</code> still have a way back once the titlebar is gone. A <code>Maximize</code> titlebar button toggles maximize, Control-clicks to fullscreen.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Restore geometry <span class="tagline">RestoreGeometryKey</span></dt>
+          <dd>
+            <p>While a window is maximized or fullscreen, the window menu opens with a <strong>Restore geometry</strong> entry that leaves fullscreen first and then restores the pre-maximize geometry. <code>RestoreGeometryKey</code> triggers the same action from the keyboard (unbound by default). The Region snap glyphs show the state: the entry matching the window's current geometry is drawn in full contrast while the others are dimmed.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Move and resize, unfrozen <span class="tagline">shaped outline</span></dt>
+          <dd>
+            <p>The non-opaque move/resize outline and snap previews are drawn with a shaped override-redirect window instead of an XOR rubber-band. The display is not frozen while it is up: other clients keep repainting and stay responsive through a long drag. <code>EdgeResistance</code> and <code>Attraction</code> now apply to resize too, so a dragged edge sticks at boundaries and snaps to neighbors the same way moves do.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Swallow child windows <span class="tagline">SwallowChild</span></dt>
+          <dd>
+            <p>A per-window attribute that hides the parent when a foreground child process maps its own window, placing the child at the parent's position and size. When the child closes, the parent reappears. Launch a GUI program from a terminal and it replaces the terminal window until it exits, like a swirl-era goodie.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Focus that follows you <span class="tagline">PointerFollowsFocus · AutoHideOnUnfocus</span></dt>
+          <dd>
+            <p><code>PointerFollowsFocus</code> warps the pointer to whatever received keyboard focus, <code>PointerFollowsMonitor</code> keeps it with your monitor switching, and per-window <code>AutoMiniaturizeOnUnfocus</code> / <code>AutoHideOnUnfocus</code> states tuck windows away when you leave them. <code>ShowDesktopKey</code> iconifies everything for a peek at the desktop and restores it on the second press, shared with the EWMH showing-desktop state so panels toggle the same list.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Find the pointer <span class="tagline">FindMouse · a ring, no compositor</span></dt>
+          <dd>
+            <p>A new <code>FindMouse</code> action draws a click-through ring around the pointer for a moment, coloured from the focused titlebar. Bind <code>FindMouseKey</code> or run <code>wmakermsg action FindMouse</code>. <code>FindMouseDuration</code> sets the lifetime (1 s default), and <code>FindMouseRadius</code> overrides the automatic size, which is one twelfth of the monitor's smaller side, clamped to 32–1024 px. Works without a compositor.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Cursor out of the way <span class="tagline">AutoHideCursor · XFixes + XInput2</span></dt>
+          <dd>
+            <p><code>AutoHideCursor</code> hides the pointer after non-modifier keyboard input or after it has been idle, and brings it back on intentional movement, a button press or the wheel. <code>HideCursorAfterKeyboard</code> is on by default, <code>HideCursorAfterIdle</code> is opt-in, and <code>HideCursorIdleDelay</code> defaults to 5 s. It uses XFixes plus optional XInput2 raw events, so a disabled idle desktop gains no timers or event selections. Also in the WPrefs Expert panel.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Focus in a direction <span class="tagline">FocusWindowLeft/Right/Up/DownKey</span></dt>
+          <dd>
+            <p>Four shortcuts move keyboard focus to the nearest window left, right, up or down of the focused one, compared by window centres. Disabled by default, configurable in WPrefs or straight in the defaults domain, and the <code>CirculateRaise</code> option controls whether fully obscured windows are raised when reached this way.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Vim-like window marks <span class="tagline">mark and jump</span></dt>
+          <dd>
+            <p>Assign the focused window a mark label (<code>MarkSetKey</code>, then the label: Super+M <code>x</code> marks it <code>x</code>) and recall it instantly: <code>MarkJumpKey</code> focuses and raises it, <code>MarkBringKey</code> drags it to the current workspace, <code>MarkSwapKey</code> trades places with it and <code>MarkUnsetKey</code> forgets it. Marks show in the window list menu between title and workspace name, and persist across sessions in WMState. All five actions are disabled by default.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Multi-key sequences <span class="tagline">leader keys and sticky chains</span></dt>
+          <dd>
+            <p>Shortcuts can be bound to multi-key sequences with a leader key, Emacs-style. An optional sticky-chain mode keeps the prefix active until a cancel key or a <code>KeychainTimeoutDelay</code> (500 ms default) expiry, so several actions fire without re-entering it. <code>KeychainDisplayPosition</code> shows an OSD box with the keys typed so far, in the same shared widget as the geometry readout.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Extra mouse buttons <span class="tagline">ExtraMouseButtons · buttons 10+</span></dt>
+          <dd>
+            <p>Buttons 10 and higher can run root-window mouse actions through the new <code>ExtraMouseButtons</code> array, for example <code>("10 SelectWindows", "11 MoveToNextWorkspace")</code>. Buttons 1–9 keep their existing dedicated bindings. There is no WPrefs UI: this is an expert defaults-file key.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Accented characters <span class="tagline">Accent Picker · XKB builds</span></dt>
+          <dd>
+            <p>Builds configured with <code>--enable-xkb-multilingual</code> gain an opt-in Accent Picker for accented letters, currency signs and other special characters. Set <code>AccentPickerKey = Menu</code>, hold Menu, press a base key, tap it again to cycle the variants, and release Menu to insert. Escape cancels. A dedicated modifier works through <code>AccentPickerModifier</code>, <code>AccentPickerSets</code> chooses the character sets (default <code>("auto", "Currency")</code>, with <code>auto</code> derived from every configured XKB layout), and <code>AccentPickerVariants</code> adds per-base overrides. Both triggers ship disabled so an upgrade never takes a key from applications.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Lock a window in place <span class="tagline">Lock position · Lock size</span></dt>
+          <dd>
+            <p>The window menu's Options submenu gains per-window <strong>Lock position</strong> and <strong>Lock size</strong> toggles that pin the window against moving and resizing. A locked axis also ignores the window's own <code>ConfigureRequest</code> for that axis, so a locked terminal that changes font no longer resizes itself. The locks survive a warm restart (<code>wmakermsg restart</code> or <code>--replace</code>) through the per-window state property, and nothing is written to the session file.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>The dock on any edge <span class="tagline">DockEdge · a NeXT-style shelf</span></dt>
+          <dd>
+            <p><code>DockEdge</code> pins the dock to any of the four screen edges (default <code>Right</code>), or use the Dock position radios in WPrefs, and dragging it to another edge snaps it there with hysteresis. A top or bottom dock becomes a NeXTSTEP-style shelf: a wide monitor no longer gives up a column, the icon yard rides above a bottom dock, and drawers open perpendicular to the dock on every edge. The edge is remembered across restarts, and with <code>NoWindowOverDock</code> the reservation is published as <code>_NET_WM_STRUT</code>/<code>_NET_WM_STRUT_PARTIAL</code> for the head the dock touches. Dock slots count along the dock's axis.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Dock auto-hide <span class="tagline">slides off the edge</span></dt>
+          <dd>
+            <p>The dock and its drawers can slide off the screen edge and back, freeing the space for windows while hidden.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>One dock, every resolution <span class="tagline">DockPerResolution</span></dt>
+          <dd>
+            <p>The dock icon list no longer forks per screen size: one list serves every resolution, and the dock keeps its screen edge across mode changes instead of flipping to the opposite side. Icons that do not fit stay parked and return when the screen grows, the clip capacity now scales with the screen, and <code>DockPerResolution</code> restores the old per-resolution behaviour for those who prefer it.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Keyboard shortcuts panel <span class="tagline">ShowKeybinds</span></dt>
+          <dd>
+            <p>A non-modal panel lists every active key binding, opened from a root-menu <code>KEYBIND_PANEL</code> entry or the bindable <code>ShowKeybinds</code> action. The same data is available to scripts through <code>wmakermsg get-keybinds</code>, which also accepts <code>all</code> to include unbound rows.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Reset and restore defaults <span class="tagline">WPrefs</span></dt>
+          <dd>
+            <p>A <strong>Reset Defaults</strong> button in the WPrefs main window backs up the <code>WindowMaker</code>, <code>WMSound</code>, <code>WMGLOBAL</code> and <code>WMRootMenu</code> domain files as <code>.wprefs-backup</code> siblings, installs the shipped defaults and restarts the window manager over IPC. The menu editor has a matching <strong>Load Default</strong> link that rebuilds the menu being edited from the shipped one.</p>
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- ============ switch panel ============ -->
+    <section id="switcher">
+      <h2><span class="no">07</span> The switch panel</h2>
+      <p class="lede">Alt-Tab grew three modes, configurable labels and a keyboard-driven drill-down, macOS-style app switching without leaving the keyboard.</p>
+      <dl>
+        <div class="frow">
+          <dt>Three modes <span class="tagline">flat · intra-app · app-group</span></dt>
+          <dd>
+            <p><code>FocusNextKey</code> cycles all windows flat (default Mod1+Tab). <code>GroupWindowNextKey</code> cycles windows of one application (default Mod4+grave). <code>GroupNextKey</code> opens the app-group panel: one tile per application class, selection focuses the most recently used window of that group (default Mod4+Tab).</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Letter-key lookup <span class="tagline">jump by initial</span></dt>
+          <dd>
+            <p>While a panel is open, pressing a letter jumps to the next entry whose label starts with it, wrapping at the end. The label is the application class in the app-group panel and the window title everywhere else, so flat and intra-app switching match titles. Shift+letter scans backward, and unmatched letters are ignored, so you can try several in one cycle.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Label formats <span class="tagline">SwitchPanelLabelFormat · %T · %I</span></dt>
+          <dd>
+            <p><code>SwitchPanelLabelFormat</code> and <code>SwitchPanelGroupLabelFormat</code> control window and app-group labels, with defaults of <code>"%T"</code> and <code>"%I"</code>. The fields cover title (<code>%T</code>), title if different from class (<code>%t</code>), class (<code>%I</code>), trimmed class (<code>%i</code>), instance (<code>%C</code>), workspace (<code>%W</code>/<code>%w</code>) and state (<code>%S</code>/<code>%s</code>), with <code>%%</code> for a literal percent and optional width and minus padding, as in <code>"%S %-20T %i"</code>. Changes apply on the next cycle without a restart, and typeahead still matches the raw class or title.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Placement and monitor <span class="tagline">SwitchPanelPlacement · SwitchPanelMonitor</span></dt>
+          <dd>
+            <p><code>SwitchPanelPlacement</code> chooses where the panel appears: <code>center</code> (default), an edge like <code>top</code> or a corner like <code>topleft</code>. <code>SwitchPanelMonitor</code> picks the head: the default keeps the historical head under the pointer, and <code>Cursor</code>, <code>Window</code>, a RandR monitor name or <code>#0</code> (an unnamed head) are the explicit alternatives. Both are runtime-reloadable and set with <code>wdwrite</code>. An oversized panel is anchored at the head origin on each overflowing axis, and the panel re-places itself when the app-group sub-strip opens or closes.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Drill into a group <span class="tagline">sub-panel</span></dt>
+          <dd>
+            <p>With the app-group panel open, Down opens a second strip below the group strip showing the highlighted application's windows. Left/Right navigate whichever strip has focus, Tab always switches groups, and letters match window titles in the sub strip. No extra keybinds to learn, the drill keys live inside the open panel.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Stable ordering <span class="tagline">SwitcherOrder</span></dt>
+          <dd>
+            <p><code>SwitcherOrder</code> chooses how the panel and the window list order their entries: <strong>Focus</strong> (default, most-recently-focused) or <strong>Age</strong> (oldest first, so the cycle order stays put while windows open and close). Runtime-reloadable, checkbox in the WPrefs Expert panel.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Opt out per window <span class="tagline">skip list · skip panel</span></dt>
+          <dd>
+            <p>The window menu's Options submenu gains "Skip window list" and "Skip switch panel" toggles that hide a single window from the window list and from Alt-Tab without touching its siblings. Like "Keep on top" and "Keep at bottom", the skip toggles are live only. The Inspector remains the way to make the setting permanent for a whole application.</p>
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- ============ rules ============ -->
+    <section id="rules">
+      <h2><span class="no">08</span> Rules &amp; per-window settings</h2>
+      <p class="lede"><code>WMWindowAttributes</code> grew a regex-driven rules engine, and every frame knob became per-window settable.</p>
+      <dl>
+        <div class="frow">
+          <dt>Match anything <span class="tagline">class · instance · title · role · command</span></dt>
+          <dd>
+            <p>A <code>DynamicRules</code> array matches windows by regex on class, instance, title, role, command, machine or window type, and overlays attributes on top of the usual precedence stack. <code>MatchTitle</code> re-evaluates live when a window renames itself, and a displaced <code>KeepOnTop</code> holder hands the flag over with a warning naming both windows.</p>
+<div class="wmwin term" data-copy-scope>
+  <div class="tbar"><span class="wbtn" title="Iconify">▨</span><span class="t">WMWindowAttributes: dynamic rules</span></div>
+  <div class="tbody">
+<pre>DynamicRules = (
+  { MatchClass = <span class="s">"^Firefox$"</span>; MatchTitle = <span class="s">".*YouTube.*"</span>;
+    Attributes = { NoTitlebar = YES; KeepOnTop = YES; }; }
+);</pre>
+  </div>
+</div>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Portable <span class="tagline">env substitution</span></dt>
+          <dd>
+            <p><code>$_HOSTNAME</code>-style environment substitution keeps rule files portable across machines, and the domain is now read with case-sensitive keys so the instance <code>xterm</code> and the class <code>XTerm</code> stay distinct entries.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Per-window chrome <span class="tagline">all seven frame keys</span></dt>
+          <dd>
+            <p>All seven <code>Frame*BorderColor</code> / <code>Frame*BorderWidth</code> keys plus a new <strong>inner frame border</strong> (paintable on selectable sides) are settable per window, not just globally. Pin a window class to a specific geometry with <code>StartGeometry = "800x600+0+0"</code>, where H and W are client width and height.</p>
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- ============ workspaces ============ -->
+    <section id="workspaces">
+      <h2><span class="no">09</span> Workspaces</h2>
+      <dl>
+        <div class="frow">
+          <dt>Windows on multiple workspaces <span class="tagline">pin everywhere</span></dt>
+          <dd>
+            <p>A window can belong to several workspaces at once. The window menu's <em>Workspaces</em> submenu shows check marks for the focused window's memberships, <code>ToggleWorkspace1Key</code> … <code>ToggleWorkspace10Key</code> toggle them on the fly, and <code>wmakermsg window-workspace XID +N</code> adds one from scripts.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Workspaces that manage themselves <span class="tagline">skip + auto-destroy</span></dt>
+          <dd>
+            <p><code>SkipEmptyWorkspaces</code> makes workspace cycling jump past empty workspaces, so a workspace you forgot to clean up stops trapping the Next key. <code>AutoRemoveEmptyWorkspaces</code> prunes them (with <code>MinWorkspaceCount</code> as the floor). The two combine fine.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Per-head independent workspaces <span class="tagline">WorkspaceOutputs</span></dt>
+          <dd>
+            <p><code>PerHeadWorkspaces = YES</code> lets each monitor keep its own current workspace from the shared namespace, so switching on one monitor leaves the others where they are. The optional <code>WorkspaceOutputs</code> dictionary pins workspaces to RandR output names, per-head state survives hotplug and head reorders, and <code>AutoFocusAcrossHeads</code> can stop windows on other monitors from stealing focus when they map.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Virtual desktop viewport panning <span class="tagline">desktop larger than screen</span></dt>
+          <dd>
+            <p>Opt-in at runtime (default off): on a floating workspace the desktop extends past the screen edges and pans by moving every non-sticky window. No compositor needed. Drive it with edge-scroll, keyboard snap, EWMH <code>_NET_DESKTOP_VIEWPORT</code> or <code>wmakermsg set-viewport X Y</code>. Companion keybinds reset, center, and pin the focused window.</p>
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- ============ sound ============ -->
+    <section id="sound">
+      <h2><span class="no">10</span> Sound</h2>
+      <p class="lede">The 2001-era sound support is back, rebuilt on the IPC stream instead of spoofable X ClientMessages.</p>
+      <dl>
+        <div class="frow">
+          <dt>Sound events restored <span class="tagline">20 emit sites</span></dt>
+          <dd>
+            <p>Window actions (shade, maximize, iconify, dock, the kaboom) and lifecycle events (startup, workspace, lock) emit <code>sound</code> events on the existing AF_UNIX IPC stream. Gated by <code>DisableSound</code>, default YES, so it is strictly opt-in, with a toggle in WPrefs. The <code>play-sound</code> IPC verb emits on demand and bypasses the gate for scripting:</p>
+<div class="wmwin term" data-copy-scope>
+  <div class="tbar"><span class="wbtn" title="Iconify">▨</span><span class="t">sh: play a sound</span></div>
+  <div class="tbody">
+<pre><span class="p">$</span> wmakermsg play-sound kaboom</pre>
+  </div>
+</div>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>wmsoundd <span class="tagline">PipeWire · libsndfile</span></dt>
+          <dd>
+            <p>The new <code>wmsoundd</code> daemon subscribes to the IPC stream, maps event names to sound files through the <code>WMSound</code> defaults domain and plays them through PipeWire. libsndfile decodes WAV, AIFF, AU, FLAC, Ogg Vorbis, Opus and MP3, so the freedesktop sound theme files under <code>/usr/share/sounds/</code> are usable directly. Window Maker itself never links PipeWire or libsndfile.</p>
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- ============ integration ============ -->
+    <section id="integration">
+      <h2><span class="no">11</span> Session &amp; EWMH</h2>
+      <p class="lede">Plays nicely with the rest of your session, and speaks the full window-manager side of the EWMH 1.5 spec.</p>
+      <dl>
+        <div class="frow">
+          <dt>EWMH 1.5 coverage <span class="tagline">conformance-tested</span></dt>
+          <dd>
+            <p>Every window-manager hint in the EWMH 1.5 spec that is not compositor-specific is handled, and everything advertised in <code>_NET_SUPPORTED</code> is exercised by an automated conformance test on a two-head nested X server. Highlights: <code>_NET_WM_PING</code> with an "Application Not Responding" dialog that escalates Force Quit from SIGTERM to SIGKILL, focus-stealing prevention via <code>_NET_WM_USER_TIME</code>, resizes paced to the client's redraw with <code>_NET_WM_SYNC_REQUEST</code>, and <code>_NET_WM_STRUT_PARTIAL</code> honoured per head so a panel on one monitor no longer shrinks the workarea on every other.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Startup notification <span class="tagline">no focus theft</span></dt>
+          <dd>
+            <p>Every dock, clip and menu launch broadcasts a startup-notification sequence with a busy root cursor. The timestamp of your launching click becomes the window's effective <code>_NET_WM_USER_TIME</code>: if you kept typing while a slow application started, it opens in the background demanding attention instead of stealing focus, and it lands on the workspace it was launched from.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>XSMP session manager <span class="tagline">orderly logout, real restart</span></dt>
+          <dd>
+            <p>Started under a session manager, Window Maker opens an XSMP connection so logout is orderly and restart works. No more "wmaker didn't save my workspace layout".</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>XSETTINGS for the session <span class="tagline">DPI · fonts · icon theme</span></dt>
+          <dd>
+            <p>Window Maker claims the XSETTINGS manager selection per screen and publishes what it already knows: <code>Xft/DPI</code>, the fontconfig rendering flags, the GTK font name from the WINGs system font and the icon theme. Toolkits that follow XSettings pick up your HiDPI and font settings with zero per-app configuration. Theme names are deliberately not published, so a missing theme cannot degrade toolkit fallbacks.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Drag a file onto the dock <span class="tagline">three kinds of drop</span></dt>
+          <dd>
+            <p>Dropping a file on the main dock tile creates a launcher in the next free slot, no running application required. A GNUstep <code>.app</code> bundle supplies executable, icon, name and description from its plist, a freedesktop <code>.desktop</code> file supplies <code>Exec</code> and friends with field codes stripped, and a plain executable becomes a launcher directly. Names and descriptions feed the tile's balloon help, so it reads "Firefox Web Browser" instead of "firefox %u".</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Display-off awareness <span class="tagline">hooks on transitions</span></dt>
+          <dd>
+            <p>Decorative animations pause when no display is showing. Two hooks fire on transitions:</p>
+<div class="wmwin term" data-copy-scope>
+  <div class="tbar"><span class="wbtn" title="Iconify">▨</span><span class="t">WindowMaker: display hooks</span></div>
+  <div class="tbody">
+<pre>DisplayOffCommand = <span class="s">"lock-screen --immediately"</span>;
+DisplayOnCommand = <span class="s">""</span>;</pre>
+  </div>
+</div>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>XDG data / cache split <span class="tagline">no more ~/GNUstep kitchen sink</span></dt>
+          <dd>
+            <p>On the XDG layout your per-user tree is split across <code>XDG_DATA_HOME</code>, <code>XDG_CONFIG_HOME</code> and <code>XDG_CACHE_HOME</code> instead of nesting everything under one directory. <code>~/GNUstep</code> and explicit <code>WMAKER_USER_ROOT</code> keep working unchanged. Saved defaults keep valid UTF-8 as-is instead of octal escapes, and back-to-back <code>wdwrite</code> calls are all picked up.</p>
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- ============ utilities ============ -->
+    <section id="utilities">
+      <h2><span class="no">12</span> The utilities</h2>
+      <table>
+        <thead><tr><th>Binary</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>wmclipd</code></td><td>Clipboard daemon: keeps copies alive after the owning window closes (XFixes), mirrors PRIMARY to CLIPBOARD, offers screenshots on the clipboard, and keeps a bounded history ring behind a Super+V popup with pinning, deletion and TTL expiry (<code>--ttl 1h30m</code>, <code>--persist</code> to <code>$XDG_STATE_HOME</code>). The popup exports a saved entry's original bytes to a file or converts it to a Base64 data URI, and duplicate entries are dropped across the history</td></tr>
+          <tr><td><code>wmglyph</code></td><td>Unicode glyph selector: emoji-picker-style browser over the Unicode 18.0.0 names list: search field, block dropdown, pagination. Clicking copies to both PRIMARY and CLIPBOARD</td></tr>
+          <tr><td><code>wmiv</code></td><td>A quick image viewer on wrlib: modern formats (SVG, JPEG XL, HEIF) at native size, multi-frame files, and images inside archive files via libarchive</td></tr>
+          <tr><td><code>wmlock</code></td><td>Screen locker: grayscaled stack-blurred snapshot of your desktop as the cover, keyboard-only PAM prompt reparented inside it, grabs held for the lock's whole lifetime, best-effort OOM/mlock/VT hardening</td></tr>
+          <tr><td><code>wmsoundd</code></td><td>Sound event player: subscribes to the IPC stream and plays the <code>WMSound</code> domain's files through PipeWire</td></tr>
+          <tr><td><code>wmtouchd</code></td><td>Touchpad gesture daemon: reads three- to five-finger swipes and two- to five-finger pinches through libinput and delivers them as actions, mapped in the <code>WMTouch</code> domain. <code>--check</code> validates the names without executing anything (optional, <code>--with-libinput</code>)</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ============ ipc ============ -->
+    <section id="ipc">
+      <h2><span class="no">13</span> Drive it from the shell</h2>
+      <p class="lede"><code>wmakermsg</code> speaks the per-screen Unix socket (mode 0600, owner-verified before binding). The path is exported as <code>WMAKER_IPC_SOCKET</code> to everything launched from the dock or menus, and <code>wmakermsg -m</code> subscribes to the live event stream, one event per line. Anything a key binding can do is reachable as <code>wmakermsg action NAME</code>: <code>info</code> lists every accepted name and <code>get-keybinds</code> dumps the active bindings, which also feed the read-only Keyboard Shortcuts panel.</p>
+      <table>
+        <thead><tr><th>Verb</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td><code>workspace next/prev/last/N</code></td><td>switch workspaces, with next/prev honoring <code>SkipEmptyWorkspaces</code> (explicit targets never filter)</td></tr>
+          <tr><td><code>workspace-new</code> / <code>workspace-delete</code></td><td>create or remove workspaces, with membership-safety checks</td></tr>
+          <tr><td><code>window-workspace</code></td><td>move a window between workspaces (supports +N/−N membership)</td></tr>
+          <tr><td><code>action NAME [XID]</code></td><td>run <em>any</em> key-binding action by name (<code>NextWorkspace</code> or <code>NextWorkspaceKey</code>, optional window id). Covers <code>ShowDesktop</code>, <code>MoveToEdge</code>/<code>GrowToEdge</code>/<code>ShrinkToEdge</code> (plus <code>NoSnap</code> variants), <code>Hide</code>/<code>HideOthers</code>/<code>Close</code> with window targeting, and more. Hot-corner strings matching an action run it directly instead of shelling out.</td></tr>
+          <tr><td><code>get-keybinds [all]</code></td><td>every active key binding as a <code>keybinds</code> array: action, config key, raw spec, category, description and rendered label. Passing <code>all</code> includes unbound rows.</td></tr>
+          <tr><td><code>set-layout</code></td><td>set a workspace's tiling layout (float, tile, tileh, grid, monocle) with optional master count and ratio</td></tr>
+          <tr><td><code>set-viewport</code></td><td>pan a floating workspace to (X, Y)</td></tr>
+          <tr><td><code>dock-launch SLOT</code></td><td>launch the docked application at slot SLOT. The slot counts along the dock's edge (X on top/bottom docks, Y on left/right)</td></tr>
+          <tr><td><code>play-sound</code></td><td>emit a sound event on demand</td></tr>
+          <tr><td><code>display-power</code></td><td>blank / unblank the display, emitting the <code>display_power</code> event with source <code>ipc</code></td></tr>
+          <tr><td><code>kill-session</code> / <code>reconfigure</code> / <code>restart</code> / <code>exit</code> / <code>info</code></td><td>the classics, now over the socket, and <code>info</code> also lists every action name</td></tr>
+          <tr><td><code>get_version</code> / <code>get_workspaces</code> / <code>get_windows</code> / <code>get_window_tree</code> / <code>send_tick</code></td><td>typed queries for scripts and pagers. <code>get_window_tree</code> dumps applications, tab groups, stacking, dock slots, geometry, PIDs and state flags as JSON with no X round-trips, and <code>--json</code> converts any reply</td></tr>
+        </tbody>
+      </table>
+<div class="wmwin term" data-copy-scope>
+  <div class="tbar"><span class="wbtn" title="Iconify">▨</span><span class="t">sh: wmakermsg</span></div>
+  <div class="tbody">
+<pre><span class="p">$</span> wmakermsg action Hide
+<span class="p">$</span> wmakermsg action MoveToEdge left
+<span class="p">$</span> wmakermsg set-layout tile workspace 2
+<span class="p">$</span> wmakermsg get_window_tree | jq . <span class="c"># full state as JSON</span>
+<span class="p">$</span> wmakermsg -m workspace window <span class="c"># subscribe, one event per line</span></pre>
+  </div>
+  <div class="rbar"><span class="rb"></span><span class="grip"></span><span class="rb"></span></div>
+</div>
+      <p style="margin-top:14px">The wire format is documented in <a href="https://github.com/wmaker-next/wmaker-next/blob/next/doc/wmaker-ipc.txt">doc/wmaker-ipc.txt</a> and client-side helpers live in the installed <code>&lt;WINGs/WIPC.h&gt;</code>.</p>
+    </section>
+
+    <!-- ============ quality ============ -->
+    <section id="quality">
+      <h2><span class="no">14</span> Quality gates</h2>
+      <p class="lede">Every feature on <code>next</code> has a drive-test that runs it on a private Xvfb and asserts the observable result through EWMH atoms, not internal state. The EWMH suite additionally runs against a two-head nested server, and the same drives run under AddressSanitizer with <code>make asan</code>.</p>
+      <table>
+        <thead><tr><th>Command</th><th>What it runs</th></tr></thead>
+        <tbody>
+          <tr><td><code>make check</code></td><td>unit suites, no X server needed</td></tr>
+          <tr><td><code>make check-drive</code></td><td>integration drivers on a private X server, including the 293-reply cold-boot and idle-wakeup limits</td></tr>
+          <tr><td><code>make checkpatch</code></td><td>style + commit-message lint</td></tr>
+          <tr><td><code>make check-cppcheck</code></td><td>static-analysis gate (dead stores and friends)</td></tr>
+          <tr><td><code>make memcheck</code></td><td>valgrind drive on a private X server (skips cleanly when valgrind is not installed)</td></tr>
+          <tr><td><code>make asan</code></td><td>the drive suite against an <code>--enable-asan</code> build</td></tr>
+          <tr><td><code>make bench</code></td><td>informational round-trip, idle-wakeup and wrlib pixel benchmarks. The limits are enforced by <code>make check-drive</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ============ switching ============ -->
+    <section id="switching">
+      <h2><span class="no">15</span> Switching from upstream</h2>
+      <p class="lede">Already run Window Maker? <code>next</code> is the same window manager, not a different desktop. Your desktop comes with you, and the modern guts replace the old ones underneath.</p>
+
+      <dl>
+        <div class="frow">
+          <dt>What you keep <span class="tagline">nothing to migrate</span></dt>
+          <dd>
+            <p>Your <code>WMState</code>, <code>WMRootMenu</code> and <code>WMWindowAttributes</code> are read as-is and written back in place: dock layout, menu, themes, textures, keybinds and dockapps all behave the way they do today. <code>~/GNUstep</code> keeps working unchanged, and on the XDG layout the tree splits across the standard directories. There is no config converter, because there is nothing to convert.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>What you gain <span class="tagline">sections 01-14 of this page</span></dt>
+          <dd>
+            <p>Zero idle wakeups on a libev loop, PangoCairo text with per-script fallback and working HiDPI, per-workspace tiling, tab groups, a real launcher, a scalable switch panel, dynamic window rules, sound events, and the new utilities (<code>wmclipd</code>, <code>wmglyph</code>, <code>wmlock</code>, <code>wmsoundd</code>, <code>wmtouchd</code>). Every one of them is opt-in or stays out of the way, and every one is covered by a drive test.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Try it without risk <span class="tagline">no root, no replace</span></dt>
+          <dd>
+            <p>Build it in your home directory and point it at a spare display (a nested X server, a second seat, or a laptop you don't mind rebooting):</p>
+<div class="wmwin term" data-copy-scope>
+  <div class="tbar"><span class="wbtn" title="Iconify">▨</span><span class="t">sh: try side-by-side</span></div>
+  <div class="tbody">
+<pre><span class="p">$</span> <span class="hl">git clone</span> https://github.com/wmaker-next/wmaker-next.git &amp;&amp; <span class="hl">cd</span> wmaker-next
+<span class="p">$</span> <span class="hl">./autogen.sh</span> &amp;&amp; <span class="hl">./configure</span> <span class="k">--prefix=$HOME/.local</span>
+<span class="p">$</span> <span class="hl">make -j</span>$(nproc) &amp;&amp; <span class="hl">make install</span>
+<span class="p">$</span> ~/.local/bin/wmaker <span class="k">-display</span> :1 <span class="c"># or: wmaker --replace, when you are ready</span></pre>
+  </div>
+</div>
+            <p style="margin-top:12px">No root password needed, <a href="https://github.com/wmaker-next/wmaker-next/blob/next/INSTALL-WMAKER">INSTALL-WMAKER §3.2</a> has the prefix recipe. When the tour convinces you, <code>wmaker --replace</code> takes over the running session in place: same desktop, new engine, mid-session.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Why trust it <span class="tagline">measured, gated, changelogged</span></dt>
+          <dd>
+            <p><code>next</code> is tracked against upstream 0.96.0 with 1,000+ commits on the branch. A cold boot stays within the 293 counted-reply budget, keymap prefetch excluded, and the idle loop at 0.0 wakeups/s, and the drive suite fails if either drifts (section 14). Non-compositor EWMH 1.5 behaviour is conformance-tested on a two-head server. <a href="https://github.com/wmaker-next/wmaker-next/blob/next/NEWS">NEWS</a> documents every release, feature by feature.</p>
+          </dd>
+        </div>
+      </dl>
+
+      <figure style="margin:24px 0 0">
+        <div class="wmwin" style="max-width:552px">
+          <div class="tbar">
+            <span class="wbtn" title="Iconify">▨</span>
+            <span class="t">Info Panel</span>
+          </div>
+          <picture>
+            <source type="image/avif" sizes="550px" srcset="assets/info-panel.avif 550w, assets/info-panel-1100.avif 1100w">
+            <source type="image/webp" sizes="550px" srcset="assets/info-panel.webp 550w, assets/info-panel-1100.webp 1100w">
+            <img src="assets/info-panel.png" width="550" height="329" loading="lazy" decoding="async" alt="The built-in Info Panel showing Window Maker 0.96.0-next and the platform it runs on">
+          </picture>
+          <div class="rbar"><span class="rb"></span><span class="grip"></span><span class="rb"></span></div>
+        </div>
+        <figcaption class="clone-line" style="margin-top:10px">fig. 2: the built-in Info Panel, same window manager, version 0.96.0-next</figcaption>
+      </figure>
+    </section>
+
+  </main>
+
+  <footer class="sitefoot">
+    <div class="wrap inner">
+      <span>© <span id="year">2026</span> Window Maker, GPL-2.0+ · Alfredo K. Kojima, Dan Pascu and the Window Maker Team</span>
+      <span><a href="https://github.com/wmaker-next/wmaker-next">wmaker-next/wmaker-next</a></span>
+      <span><a href="https://windowmaker.org">windowmaker.org</a></span>
+      <span class="right">NeXT, OpenStep and NEXTSTEP are trademarks of NeXT Computer, Inc.</span>
+    </div>
+  </footer>
+
+</body>
+</html>

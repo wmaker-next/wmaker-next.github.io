@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0d10">
+  <link rel="canonical" href="https://wmaker-next.github.io/build.html">
+  <meta property="og:site_name" content="Window Maker: next">
+  <title>Build and configure · Window Maker: next</title>
+  <meta name="description" content="How to build, install, test and configure wmaker-next: dependencies, autotools commands, test suites and runtime configuration.">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="stylesheet" href="assets/style.css">
+  <meta property="og:title" content="Window Maker: next · build & configure">
+  <meta property="og:description" content="Standard autotools, home-prefix builds, no root required. Try it side-by-side, then wmaker --replace.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://wmaker-next.github.io/build.html">
+  <meta property="og:image" content="https://wmaker-next.github.io/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script src="assets/script.js" defer></script>
+</head>
+<body>
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="sitehead">
+    <div class="wrap bar">
+      <a class="brand" href="index.html">
+        <img src="assets/logo.png" alt="Window Maker: next logo" width="30" height="30" decoding="async">
+        Window Maker <span class="v">next</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="features.html">Features</a>
+        <a href="build.html" aria-current="page">Build</a>
+        <a class="ext" href="https://github.com/wmaker-next/wmaker-next">Source</a>
+        <a class="ext" href="https://windowmaker.org">Upstream</a>
+      </nav>
+    </div>
+  </header>
+
+  <aside class="dock" aria-label="Dock">
+    <a href="index.html" aria-label="Home">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16"/><path d="M3 9h18"/><path d="M6 6.5h.01M9 6.5h.01"/></svg>
+      <span class="tip">Home</span>
+    </a>
+    <a href="features.html" aria-label="Features">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></svg>
+      <span class="tip">Features</span>
+    </a>
+    <a href="build.html" aria-current="page" aria-label="Build">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7l5 5-5 5"/><path d="M12 17h7"/></svg>
+      <span class="tip">Build</span>
+    </a>
+    <a href="https://github.com/wmaker-next/wmaker-next" aria-label="Source code">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.7 11.7 0 0 0-6.2 0C6.6 2.8 5.6 3.1 5.6 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
+      <span class="tip">Source</span>
+    </a>
+    <a href="https://windowmaker.org" aria-label="Upstream Window Maker">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3.5 12h17M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/></svg>
+      <span class="tip">windowmaker.org</span>
+    </a>
+  </aside>
+
+  <main class="wrap" id="main">
+
+    <section class="pagehead">
+      <p class="eyebrow"><b>//</b> autotools, as nature intended</p>
+      <h1>Build &amp; configure</h1>
+      <p class="lede">Standard autotools. New build dependencies versus upstream <code>master</code>: the <code>cairo</code>/&#8203;<code>pangocairo</code> rendering pair, the <code>xcb</code>/<code>xkbcommon</code> stack and <code>libev</code>. All of it is standard on every modern distribution.</p>
+    </section>
+
+    <!-- ============ code ============ -->
+    <section id="code">
+      <h2><span class="no">01</span> Get the code</h2>
+      <div class="wmwin term" data-copy-scope>
+        <div class="tbar"><span class="wbtn" title="Iconify">▨</span><span class="t">sh: clone</span></div>
+        <div class="tbody">
+<pre><span class="p">$</span> <span class="hl">git clone</span> https://github.com/wmaker-next/wmaker-next.git
+<span class="p">$</span> <span class="hl">cd</span> wmaker-next</pre>
+        </div>
+      </div>
+      <p style="margin-top:14px">Development happens on the <code>next</code> branch, and <strong>this is where Window Maker is happening.</strong></p>
+    </section>
+
+    <!-- ============ try ============ -->
+    <section id="try">
+      <h2><span class="no">02</span> Try it without installing</h2>
+      <p class="lede">A prefix build lives entirely in your home directory: no root, nothing outside it, and your system session stays untouched until you say <code>--replace</code>. Your existing defaults are read in place, so what you see is what you would get.</p>
+
+      <div class="wmwin term" data-copy-scope>
+        <div class="tbar"><span class="wbtn" title="Iconify">▨</span><span class="t">sh: home-prefix build, zero risk</span></div>
+        <div class="tbody">
+<pre><span class="p">$</span> <span class="hl">./autogen.sh</span>
+<span class="p">$</span> <span class="hl">./configure</span> <span class="k">--prefix=$HOME/.local</span>
+<span class="p">$</span> <span class="hl">make -j</span>$(nproc) &amp;&amp; <span class="hl">make install</span>
+<span class="p">$</span> ~/.local/bin/wmaker <span class="k">-display</span> :1 <span class="c"># look around on a spare/nested display</span>
+<span class="p">$</span> ~/.local/bin/wmaker <span class="k">--replace</span> <span class="c"># take over the live session, in place</span></pre>
+        </div>
+        <div class="rbar"><span class="rb"></span><span class="grip"></span><span class="rb"></span></div>
+      </div>
+      <p style="margin-top:14px">Uninstall is <code>make uninstall</code> plus <code>rm -rf ~/.local/bin/w*</code> leftovers. No root either way. Coming from upstream? Read <a href="features.html#switching">Switching from upstream</a>: your <code>~/GNUstep</code> config is the same config.</p>
+    </section>
+
+    <!-- ============ deps ============ -->
+    <section id="deps">
+      <h2><span class="no">03</span> Dependencies</h2>
+      <table>
+        <thead><tr><th>Requirement</th><th>Needed for</th></tr></thead>
+        <tbody>
+          <tr><td>ANSI C compiler (gcc or clang), make</td><td>building everything</td></tr>
+          <tr><td>libxcb ≥ 1.15 with the utility modules: icccm ≥ 0.3.8, randr, shape, sync, xkb, xfixes, xtest, xinerama, cursor</td><td>all X protocol traffic</td></tr>
+          <tr><td>xkbcommon + xkbcommon-x11 ≥ 0.4.1</td><td>keyboard handling</td></tr>
+          <tr><td>xcb-shm + xcb-image</td><td>wraster put-image path</td></tr>
+          <tr><td>xcb-imdkit ≥ 1.0.3</td><td>input methods in WINGs text fields</td></tr>
+          <tr><td>cairo ≥ 1.16 with xcb backend</td><td>all drawing</td></tr>
+          <tr><td>Pango ≥ 1.44 (PangoCairo)</td><td>text shaping and rendering</td></tr>
+          <tr><td>libev</td><td>the event loop</td></tr>
+          <tr><td>fontconfig + freetype2</td><td>font lookup</td></tr>
+        </tbody>
+      </table>
+      <div class="note"><b>No libX11 or libXpm.</b> Everything runs over xcb and XPM is decoded in-tree, so neither libX11 nor libXpm is needed. Gettext for translations is optional.</div>
+      <div class="note"><b>Optional extras:</b> JPEG, PNG, TIFF and WebP extend <code>wrlib</code>'s loader set. <code>librsvg</code> (≥ 2.46, <code>--disable-svg</code>) adds SVG, <code>libjxl</code> adds JPEG XL and <code>libheif</code> (≥ 1.15, <code>--disable-heif</code>) adds HEIC and AVIF. <code>libarchive</code> lets <code>wmiv</code> open archives, <code>libstartup-notification</code> enables the launch-feedback path, PipeWire + <code>libsndfile</code> build <code>wmsoundd</code>, and <code>libinput</code> (≥ 1.19) + <code>libudev</code> build <code>wmtouchd</code>. <code>xcb-screensaver</code> and <code>xcb-dpms</code> add display-power awareness, <code>xcb-xinput</code> enables XInput2 raw events for cursor auto-hide (<code>--without-xcb-xinput</code> to disable), and <code>--enable-xkb-multilingual</code> builds the opt-in Accent Picker (<code>--enable-modelock</code> is a deprecated alias). See <a href="https://github.com/wmaker-next/wmaker-next/blob/next/INSTALL-WMAKER">INSTALL-WMAKER</a> for the complete, always-current list.</div>
+    </section>
+
+    <!-- ============ build ============ -->
+    <section id="build">
+      <h2><span class="no">04</span> Build &amp; install</h2>
+      <div class="wmwin term" data-copy-scope>
+        <div class="tbar"><span class="wbtn" title="Iconify">▨</span><span class="t">sh: build</span></div>
+        <div class="tbody">
+<pre><span class="p">$</span> <span class="hl">./autogen.sh</span>
+<span class="p">$</span> <span class="hl">./configure</span> <span class="k">--prefix=/usr/local</span>
+<span class="p">$</span> <span class="hl">make -j</span>$(nproc)
+<span class="p">$</span> <span class="hl">sudo make install</span></pre>
+        </div>
+        <div class="rbar"><span class="rb"></span><span class="grip"></span><span class="rb"></span></div>
+      </div>
+      <p style="margin-top:14px">The example installs under <code>/usr/local</code>. Pass a different <code>--prefix</code> for a non-system install. No root password? See <a href="https://github.com/wmaker-next/wmaker-next/blob/next/INSTALL-WMAKER">"I don't have the root password"</a> in INSTALL-WMAKER.</p>
+    </section>
+
+    <!-- ============ tests ============ -->
+    <section id="tests">
+      <h2><span class="no">05</span> Benchmarks &amp; test suites</h2>
+      <table>
+        <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>make bench</code></td><td>informational cold-boot round-trips, idle wakeups and the wrlib pixel benchmark (no pass/fail thresholds)</td></tr>
+          <tr><td><code>make check</code></td><td>unit suites, no X server needed</td></tr>
+          <tr><td><code>make check-drive</code></td><td>integration drivers on a private X server, with every feature asserted through EWMH atoms and the 293-reply cold-boot and idle-wakeup limits enforced</td></tr>
+          <tr><td><code>make checkpatch</code></td><td>style + commit-message lint</td></tr>
+          <tr><td><code>make check-cppcheck</code></td><td>static-analysis gate (dead stores and friends)</td></tr>
+          <tr><td><code>make memcheck</code></td><td>valgrind drive on a private X server (skips when valgrind is absent)</td></tr>
+          <tr><td><code>make asan</code></td><td>the drive suite against an <code>--enable-asan</code> build</td></tr>
+        </tbody>
+      </table>
+      <p>A regression in any benchmark, like a serial <code>GetProperty</code> in the manage path or a stray idle wakeup, fails the drive suite.</p>
+    </section>
+
+    <!-- ============ config ============ -->
+    <section id="config">
+      <h2><span class="no">06</span> Runtime configuration</h2>
+      <p class="lede">Human-readable config files in <code>~/GNUstep/Defaults/</code>, live-reloaded where possible, plus the <strong>WPrefs</strong> GUI application. On the XDG layout the tree splits across <code>XDG_CONFIG_HOME</code> / <code>XDG_DATA_HOME</code> / <code>XDG_CACHE_HOME</code>. <code>~/GNUstep</code> keeps working unchanged.</p>
+
+      <dl>
+        <div class="frow">
+          <dt>HiDPI <span class="tagline">one line in Xresources</span></dt>
+          <dd>
+<div class="wmwin term" data-copy-scope>
+  <div class="tbar"><span class="wbtn" title="Iconify">▨</span><span class="t">~/.Xresources</span></div>
+  <div class="tbody">
+<pre>Xft.dpi: <span class="s">144</span></pre>
+  </div>
+</div>
+            <p style="margin-top:12px">Decorations, dialogs and WPrefs follow. Change it at runtime and the stored scale updates live.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Window rules <span class="tagline">WMWindowAttributes</span></dt>
+          <dd>
+<div class="wmwin term" data-copy-scope>
+  <div class="tbar"><span class="wbtn" title="Iconify">▨</span><span class="t">~/GNUstep/Defaults/WMWindowAttributes</span></div>
+  <div class="tbody">
+<pre>DynamicRules = (
+  { MatchClass = <span class="s">"^Firefox$"</span>; MatchTitle = <span class="s">".*YouTube.*"</span>;
+    Attributes = { NoTitlebar = YES; KeepOnTop = YES; }; }
+);</pre>
+  </div>
+</div>
+            <p style="margin-top:12px">Regex on class, instance, title, role, command, machine or window type. <code>$_HOSTNAME</code>-style substitution keeps files portable, and <code>MatchTitle</code> re-matches live on rename.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Run dialog <span class="tagline">XDG completion</span></dt>
+          <dd>
+<div class="wmwin term" data-copy-scope>
+  <div class="tbar"><span class="wbtn" title="Iconify">▨</span><span class="t">~/GNUstep/Defaults/WindowMaker</span></div>
+  <div class="tbody">
+<pre>RunDialogXDGCompletion = YES;
+RunDialogDocumentPaths = (<span class="s">"~/Documents"</span>, <span class="s">"~/Downloads"</span>);</pre>
+  </div>
+</div>
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- ============ docs ============ -->
+    <section id="docs">
+      <h2><span class="no">07</span> Documentation</h2>
+      <table>
+        <thead><tr><th>File</th><th>Contents</th></tr></thead>
+        <tbody>
+          <tr><td><a href="https://github.com/wmaker-next/wmaker-next/blob/next/NEWS"><code>NEWS</code></a></td><td>the full changelog with per-feature detail, read this first</td></tr>
+          <tr><td><a href="https://github.com/wmaker-next/wmaker-next/blob/next/INSTALL-WMAKER"><code>INSTALL-WMAKER</code></a></td><td>build dependencies and every configure option</td></tr>
+          <tr><td><a href="https://github.com/wmaker-next/wmaker-next/blob/next/FAQ"><code>FAQ</code></a> / <a href="https://github.com/wmaker-next/wmaker-next/blob/next/FAQ.I18N"><code>FAQ.I18N</code></a></td><td>frequently asked questions</td></tr>
+          <tr><td><a href="https://github.com/wmaker-next/wmaker-next/blob/next/BUGFORM"><code>BUGFORM</code></a></td><td>bug-report template</td></tr>
+          <tr><td><a href="https://github.com/wmaker-next/wmaker-next/blob/next/TODO"><code>TODO</code></a></td><td>plans for the future</td></tr>
+        </tbody>
+      </table>
+      <div class="note"><b>Bugs:</b> report them on the <a href="https://github.com/wmaker-next/wmaker-next/issues">issue tracker</a>. The BUGFORM template gets you a reproducible report fast.</div>
+    </section>
+
+  </main>
+
+  <footer class="sitefoot">
+    <div class="wrap inner">
+      <span>© <span id="year">2026</span> Window Maker, GPL-2.0+ · Alfredo K. Kojima, Dan Pascu and the Window Maker Team</span>
+      <span><a href="https://github.com/wmaker-next/wmaker-next">wmaker-next/wmaker-next</a></span>
+      <span><a href="https://windowmaker.org">windowmaker.org</a></span>
+      <span class="right">NeXT, OpenStep and NEXTSTEP are trademarks of NeXT Computer, Inc.</span>
+    </div>
+  </footer>
+
+</body>
+</html>
