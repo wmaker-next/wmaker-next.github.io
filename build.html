@@ -31,6 +31,7 @@
       <nav class="nav" aria-label="Main">
         <a href="features.html">Features</a>
         <a href="build.html" aria-current="page">Build</a>
+        <a class="ext" href="https://github.com/wmaker-next/wmaker-next/blob/next/NEWS">News</a>
         <a class="ext" href="https://github.com/wmaker-next/wmaker-next">Source</a>
         <a class="ext" href="https://windowmaker.org">Upstream</a>
       </nav>
@@ -118,7 +119,7 @@
         </tbody>
       </table>
       <div class="note"><b>No libX11 or libXpm.</b> Everything runs over xcb and XPM is decoded in-tree, so neither libX11 nor libXpm is needed. Gettext for translations is optional.</div>
-      <div class="note"><b>Optional extras:</b> JPEG, PNG, TIFF and WebP extend <code>wrlib</code>'s loader set. <code>librsvg</code> (≥ 2.46, <code>--disable-svg</code>) adds SVG, <code>libjxl</code> adds JPEG XL and <code>libheif</code> (≥ 1.15, <code>--disable-heif</code>) adds HEIC and AVIF. <code>libarchive</code> lets <code>wmiv</code> open archives, <code>libstartup-notification</code> enables the launch-feedback path, PipeWire + <code>libsndfile</code> build <code>wmsoundd</code>, and <code>libinput</code> (≥ 1.19) + <code>libudev</code> build <code>wmtouchd</code>. <code>xcb-screensaver</code> and <code>xcb-dpms</code> add display-power awareness, <code>xcb-xinput</code> enables XInput2 raw events for cursor auto-hide (<code>--without-xcb-xinput</code> to disable), and <code>--enable-xkb-multilingual</code> builds the opt-in Accent Picker (<code>--enable-modelock</code> is a deprecated alias). See <a href="https://github.com/wmaker-next/wmaker-next/blob/next/INSTALL-WMAKER">INSTALL-WMAKER</a> for the complete, always-current list.</div>
+      <div class="note"><b>Optional extras:</b> JPEG, PNG, TIFF and WebP extend <code>wrlib</code>'s loader set. <code>librsvg</code> (≥ 2.46, <code>--disable-svg</code>) adds SVG, <code>libjxl</code> adds JPEG XL and <code>libheif</code> (≥ 1.15, <code>--disable-heif</code>) adds HEIC and AVIF. <code>libarchive</code> lets <code>wmiv</code> open archives, <code>libstartup-notification</code> enables the launch-feedback path, PipeWire + <code>libsndfile</code> build <code>wmsoundd</code>, and <code>libinput</code> (≥ 1.19) + <code>libudev</code> build <code>wmtouchd</code>. <code>xcb-composite</code>, <code>xcb-damage</code> and <code>xcb-render</code> build the optional <code>wmcompd</code> compositor (<code>--enable-wmcompd=auto|yes|no</code>). <code>xcb-screensaver</code> and <code>xcb-dpms</code> add display-power awareness, <code>xcb-xinput</code> enables XInput2 raw events for cursor auto-hide (<code>--without-xcb-xinput</code> to disable), and <code>--enable-xkb-multilingual</code> builds the opt-in Accent Picker (<code>--enable-modelock</code> is a deprecated alias). See <a href="https://github.com/wmaker-next/wmaker-next/blob/next/INSTALL-WMAKER">INSTALL-WMAKER</a> for the complete, always-current list.</div>
     </section>
 
     <!-- ============ build ============ -->
@@ -211,6 +212,7 @@ RunDialogDocumentPaths = (<span class="s">"~/Documents"</span>, <span class="s">
         <tbody>
           <tr><td><a href="https://github.com/wmaker-next/wmaker-next/blob/next/NEWS"><code>NEWS</code></a></td><td>the full changelog with per-feature detail, read this first</td></tr>
           <tr><td><a href="https://github.com/wmaker-next/wmaker-next/blob/next/INSTALL-WMAKER"><code>INSTALL-WMAKER</code></a></td><td>build dependencies and every configure option</td></tr>
+          <tr><td><a href="https://github.com/wmaker-next/wmaker-next/blob/next/doc/wmcompd.1"><code>wmcompd(1)</code></a></td><td>the optional compositor, its opacity, shadows and configuration</td></tr>
           <tr><td><a href="https://github.com/wmaker-next/wmaker-next/blob/next/FAQ"><code>FAQ</code></a> / <a href="https://github.com/wmaker-next/wmaker-next/blob/next/FAQ.I18N"><code>FAQ.I18N</code></a></td><td>frequently asked questions</td></tr>
           <tr><td><a href="https://github.com/wmaker-next/wmaker-next/blob/next/BUGFORM"><code>BUGFORM</code></a></td><td>bug-report template</td></tr>
           <tr><td><a href="https://github.com/wmaker-next/wmaker-next/blob/next/TODO"><code>TODO</code></a></td><td>plans for the future</td></tr>

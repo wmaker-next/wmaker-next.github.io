@@ -105,17 +105,17 @@
           <div class="wmwin">
             <div class="tbar">
               <span class="wbtn" title="Iconify">▨</span>
-              <span class="t">Window Maker: first run</span>
+              <span class="t" id="heroTitle">Window Maker: first run</span>
               <button class="wbtn closebtn" type="button" title="Close" aria-label="Close window">✕</button>
             </div>
-            <picture>
+            <picture id="heroPic">
               <source type="image/avif" sizes="(max-width: 960px) 100vw, 470px" srcset="assets/wmaker-480.avif 480w, assets/wmaker-960.avif 960w, assets/wmaker-1920.avif 1920w">
               <source type="image/webp" sizes="(max-width: 960px) 100vw, 470px" srcset="assets/wmaker-480.webp 480w, assets/wmaker-960.webp 960w, assets/wmaker-1920.webp 1920w">
               <img src="assets/wmaker.png" width="1920" height="1080" loading="eager" decoding="async" alt="Window Maker: next desktop with the application dock on the left, an xterm window showing the version banner, and the Info Panel on the right">
             </picture>
             <div class="rbar"><span class="rb"></span><span class="grip"></span><span class="rb"></span></div>
           </div>
-          <figcaption>fig. 1: a fresh wmaker-next session on a 1920×1080 display</figcaption>
+          <figcaption id="heroCaption">fig. 1: a fresh wmaker-next session on a 1920×1080 display</figcaption>
         </figure>
       </div>
     </section>
@@ -212,6 +212,12 @@
           <p>Crisp text in any script, sharp on high-DPI screens, icons at native size, and a UI palette tinted from your wallpaper.</p>
           <span class="more">read more →</span>
         </a>
+        <a class="card" href="features.html#compositor">
+          <span class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></span>
+          <h3>An optional compositor</h3>
+          <p>Real opacity, ARGB windows and drop shadows from a separate <code>wmcompd</code> daemon, with a WPrefs toggle. Off when you don't want it.</p>
+          <span class="more">read more →</span>
+        </a>
         <a class="card" href="features.html#sound">
           <span class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10v4h4l5 4V6l-5 4H4z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M18.5 6.5a8 8 0 0 1 0 11"/></svg></span>
           <h3>Sound events, done right</h3>
@@ -257,6 +263,11 @@
           <span class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="4" width="12" height="14"/><rect x="4" y="8" width="12" height="14"/></svg></span>
           <h3>wmclipd</h3>
           <p>Keeps your copies alive after the source window closes, with a history popup on Super+V, pinning, deletion and TTL expiry.</p>
+        </a>
+        <a class="card" href="features.html#utilities">
+          <span class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></span>
+          <h3>wmcompd</h3>
+          <p>Optional compositing daemon: opacity, ARGB windows, drop shadows and fullscreen unredirection, switched off live from WPrefs.</p>
         </a>
         <a class="card" href="features.html#utilities">
           <span class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18"/><path d="M8 8h2v2H8zM14 8h2v2h-2zM8 14h2v2H8zM14 14h2v2h-2z"/></svg></span>

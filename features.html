@@ -7,11 +7,11 @@
   <link rel="canonical" href="https://wmaker-next.github.io/features.html">
   <meta property="og:site_name" content="Window Maker: next">
   <title>Features · Window Maker: next</title>
-  <meta name="description" content="The full feature tour of wmaker-next: performance, rendering, the launcher, tiling, window management, sound, session integration, utilities and IPC.">
+  <meta name="description" content="The full feature tour of wmaker-next: performance, rendering, optional compositing, the launcher, tiling, window management, sound, session integration, utilities and IPC.">
   <link rel="icon" type="image/png" href="assets/logo.png">
   <link rel="stylesheet" href="assets/style.css">
   <meta property="og:title" content="Window Maker: next · features">
-  <meta property="og:description" content="Zero idle wakeups, per-workspace tiling, tab groups, a real launcher, dynamic window rules and the utilities: all regression-gated.">
+  <meta property="og:description" content="Zero idle wakeups, per-workspace tiling, tab groups, optional compositing and opacity, a real launcher, dynamic window rules and the utilities: all regression-gated.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://wmaker-next.github.io/features.html">
   <meta property="og:image" content="https://wmaker-next.github.io/assets/og.png">
@@ -31,6 +31,7 @@
       <nav class="nav" aria-label="Main">
         <a href="features.html" aria-current="page">Features</a>
         <a href="build.html">Build</a>
+        <a class="ext" href="https://github.com/wmaker-next/wmaker-next/blob/next/NEWS">News</a>
         <a class="ext" href="https://github.com/wmaker-next/wmaker-next">Source</a>
         <a class="ext" href="https://windowmaker.org">Upstream</a>
       </nav>
@@ -69,6 +70,7 @@
       <nav class="toc" aria-label="Page sections">
         <a href="#performance">Performance</a>
         <a href="#rendering">Rendering</a>
+        <a href="#compositor">Compositing</a>
         <a href="#launcher">The launcher</a>
         <a href="#tiling">Tiling</a>
         <a href="#tabs">Tab groups</a>
@@ -163,9 +165,42 @@
       </dl>
     </section>
 
+    <!-- ============ compositing ============ -->
+    <section id="compositor">
+      <h2><span class="no">03</span> Compositing &amp; opacity</h2>
+      <p class="lede">An optional compositor, <code>wmcompd</code>, is there when you want real transparency and shadows, and gone when you don't.</p>
+
+      <dl>
+        <div class="frow">
+          <dt>The optional compositor <span class="tagline">wmcompd · Composite + XRender</span></dt>
+          <dd>
+            <p>A separate daemon, <code>wmcompd</code>, paints the screen with Composite and XRender through cairo. It is built by default when <code>xcb-composite</code>, <code>xcb-damage</code> and <code>xcb-render</code> are available (<code>--enable-wmcompd=auto|yes|no</code>), runs like <code>wmclipd</code> or <code>wmsoundd</code>, and owns <code>_NET_WM_CM_S&lt;n&gt;</code> for every X screen it manages. It makes <code>_NET_WM_WINDOW_OPACITY</code> effective, composites ARGB windows, applies whole-window opacity plus inactive, move, resize and popup rules, paints drop shadows on regular, dock and popup windows, and unredirects a topmost fullscreen window when nothing needs painting over it.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Opacity from the keyboard and IPC <span class="tagline">scroll · keys · wmakermsg</span></dt>
+          <dd>
+            <p>Modifier+Shift+scroll over a window adjusts its opacity, and <code>OpacityUpKey</code>, <code>OpacityDownKey</code> and <code>OpacityResetKey</code> do the same from the keyboard (all unbound by default). Scripts reach the same actions through <code>wmakermsg action OpacityUp|OpacityDown|OpacityReset</code>, shared with <code>WMTouch</code> gestures. The composited wireframe fill is configurable with <code>WireframeFillColor</code> and <code>WireframeFillOpacity</code> in the <code>WCompositor</code> domain, and zero opacity leaves only the outline.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Switch it off live <span class="tagline">WPrefs · DisableComposite</span></dt>
+          <dd>
+            <p>A <strong>Compositor</strong> toggle in the WPrefs Rendering frame stores <code>DisableComposite</code> in the <code>WCompositor</code> domain. <code>wmcompd</code> tears its redirection down and stops painting, leaving clients to render directly to the screen, until the key is cleared and the domain reloaded. The change is picked up live. The window manager publishes <code>_NET_WM_WINDOW_TYPE</code> on dock, clip, application icons, menus and OSD windows so the daemon can classify them, and client-set SHAPE rectangles are clipped to the window while an empty shape hides it exactly as the X server does.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Paced presentation <span class="tagline">Present · refresh-rate fallback</span></dt>
+          <dd>
+            <p>On servers with Present, <code>wmcompd</code> presents its back buffer with <code>xcb_present_pixmap</code>. Where Present is unavailable it falls back to pacing at the refresh rate, so the desktop still feels smooth. If the running window manager does not forward <code>_NET_WM_WINDOW_OPACITY</code> to the frame, set <code>DetectClientOpacity = YES</code> in <code>WCompositor</code> and <code>wmcompd</code> reads the hint from the client instead.</p>
+          </dd>
+        </div>
+      </dl>
+    </section>
+
     <!-- ============ launcher ============ -->
     <section id="launcher">
-      <h2><span class="no">03</span> The launcher</h2>
+      <h2><span class="no">04</span> The launcher</h2>
       <p class="lede">The humble "Run..." dialog (now "Find...") grew into a real launcher. It starts apps, finds documents, does arithmetic and jumps to windows and workspaces, all from one input field.</p>
 
       <dl>
@@ -207,7 +242,7 @@
 
     <!-- ============ tiling ============ -->
     <section id="tiling">
-      <h2><span class="no">04</span> Per-workspace tiling</h2>
+      <h2><span class="no">05</span> Per-workspace tiling</h2>
       <p class="lede">Opt-in tiling that coexists with the stacking workflow. Each workspace chooses.</p>
       <dl>
         <div class="frow">
@@ -239,7 +274,7 @@
 
     <!-- ============ tabs ============ -->
     <section id="tabs">
-      <h2><span class="no">05</span> Tab groups</h2>
+      <h2><span class="no">06</span> Tab groups</h2>
       <p class="lede">Several managed windows can share one on-screen frame slot.</p>
       <dl>
         <div class="frow">
@@ -253,7 +288,7 @@
 
     <!-- ============ window management ============ -->
     <section id="management">
-      <h2><span class="no">06</span> Window management</h2>
+      <h2><span class="no">07</span> Window management</h2>
       <p class="lede">The stacking workflow, sharpened. Nothing here changes the default look, everything here is yours to switch on.</p>
 
       <dl>
@@ -388,7 +423,7 @@
 
     <!-- ============ switch panel ============ -->
     <section id="switcher">
-      <h2><span class="no">07</span> The switch panel</h2>
+      <h2><span class="no">08</span> The switch panel</h2>
       <p class="lede">Alt-Tab grew three modes, configurable labels and a keyboard-driven drill-down, macOS-style app switching without leaving the keyboard.</p>
       <dl>
         <div class="frow">
@@ -438,7 +473,7 @@
 
     <!-- ============ rules ============ -->
     <section id="rules">
-      <h2><span class="no">08</span> Rules &amp; per-window settings</h2>
+      <h2><span class="no">09</span> Rules &amp; per-window settings</h2>
       <p class="lede"><code>WMWindowAttributes</code> grew a regex-driven rules engine, and every frame knob became per-window settable.</p>
       <dl>
         <div class="frow">
@@ -473,7 +508,7 @@
 
     <!-- ============ workspaces ============ -->
     <section id="workspaces">
-      <h2><span class="no">09</span> Workspaces</h2>
+      <h2><span class="no">10</span> Workspaces</h2>
       <dl>
         <div class="frow">
           <dt>Windows on multiple workspaces <span class="tagline">pin everywhere</span></dt>
@@ -504,7 +539,7 @@
 
     <!-- ============ sound ============ -->
     <section id="sound">
-      <h2><span class="no">10</span> Sound</h2>
+      <h2><span class="no">11</span> Sound</h2>
       <p class="lede">The 2001-era sound support is back, rebuilt on the IPC stream instead of spoofable X ClientMessages.</p>
       <dl>
         <div class="frow">
@@ -530,7 +565,7 @@
 
     <!-- ============ integration ============ -->
     <section id="integration">
-      <h2><span class="no">11</span> Session &amp; EWMH</h2>
+      <h2><span class="no">12</span> Session &amp; EWMH</h2>
       <p class="lede">Plays nicely with the rest of your session, and speaks the full window-manager side of the EWMH 1.5 spec.</p>
       <dl>
         <div class="frow">
@@ -587,11 +622,12 @@ DisplayOnCommand = <span class="s">""</span>;</pre>
 
     <!-- ============ utilities ============ -->
     <section id="utilities">
-      <h2><span class="no">12</span> The utilities</h2>
+      <h2><span class="no">13</span> The utilities</h2>
       <table>
         <thead><tr><th>Binary</th><th>What it does</th></tr></thead>
         <tbody>
           <tr><td><code>wmclipd</code></td><td>Clipboard daemon: keeps copies alive after the owning window closes (XFixes), mirrors PRIMARY to CLIPBOARD, offers screenshots on the clipboard, and keeps a bounded history ring behind a Super+V popup with pinning, deletion and TTL expiry (<code>--ttl 1h30m</code>, <code>--persist</code> to <code>$XDG_STATE_HOME</code>). The popup exports a saved entry's original bytes to a file or converts it to a Base64 data URI, and duplicate entries are dropped across the history</td></tr>
+          <tr><td><code>wmcompd</code></td><td>Compositing daemon: Composite and XRender through cairo, making <code>_NET_WM_WINDOW_OPACITY</code> and ARGB windows real, with whole-window opacity, drop shadows and fullscreen unredirection. Owns <code>_NET_WM_CM_S&lt;n&gt;</code>. Optional, built when the xcb composite modules are present (<code>--enable-wmcompd=auto|yes|no</code>)</td></tr>
           <tr><td><code>wmglyph</code></td><td>Unicode glyph selector: emoji-picker-style browser over the Unicode 18.0.0 names list: search field, block dropdown, pagination. Clicking copies to both PRIMARY and CLIPBOARD</td></tr>
           <tr><td><code>wmiv</code></td><td>A quick image viewer on wrlib: modern formats (SVG, JPEG XL, HEIF) at native size, multi-frame files, and images inside archive files via libarchive</td></tr>
           <tr><td><code>wmlock</code></td><td>Screen locker: grayscaled stack-blurred snapshot of your desktop as the cover, keyboard-only PAM prompt reparented inside it, grabs held for the lock's whole lifetime, best-effort OOM/mlock/VT hardening</td></tr>
@@ -603,7 +639,7 @@ DisplayOnCommand = <span class="s">""</span>;</pre>
 
     <!-- ============ ipc ============ -->
     <section id="ipc">
-      <h2><span class="no">13</span> Drive it from the shell</h2>
+      <h2><span class="no">14</span> Drive it from the shell</h2>
       <p class="lede"><code>wmakermsg</code> speaks the per-screen Unix socket (mode 0600, owner-verified before binding). The path is exported as <code>WMAKER_IPC_SOCKET</code> to everything launched from the dock or menus, and <code>wmakermsg -m</code> subscribes to the live event stream, one event per line. Anything a key binding can do is reachable as <code>wmakermsg action NAME</code>: <code>info</code> lists every accepted name and <code>get-keybinds</code> dumps the active bindings, which also feed the read-only Keyboard Shortcuts panel.</p>
       <table>
         <thead><tr><th>Verb</th><th>Effect</th></tr></thead>
@@ -638,7 +674,7 @@ DisplayOnCommand = <span class="s">""</span>;</pre>
 
     <!-- ============ quality ============ -->
     <section id="quality">
-      <h2><span class="no">14</span> Quality gates</h2>
+      <h2><span class="no">15</span> Quality gates</h2>
       <p class="lede">Every feature on <code>next</code> has a drive-test that runs it on a private Xvfb and asserts the observable result through EWMH atoms, not internal state. The EWMH suite additionally runs against a two-head nested server, and the same drives run under AddressSanitizer with <code>make asan</code>.</p>
       <table>
         <thead><tr><th>Command</th><th>What it runs</th></tr></thead>
@@ -656,7 +692,7 @@ DisplayOnCommand = <span class="s">""</span>;</pre>
 
     <!-- ============ switching ============ -->
     <section id="switching">
-      <h2><span class="no">15</span> Switching from upstream</h2>
+      <h2><span class="no">16</span> Switching from upstream</h2>
       <p class="lede">Already run Window Maker? <code>next</code> is the same window manager, not a different desktop. Your desktop comes with you, and the modern guts replace the old ones underneath.</p>
 
       <dl>
@@ -667,7 +703,7 @@ DisplayOnCommand = <span class="s">""</span>;</pre>
           </dd>
         </div>
         <div class="frow">
-          <dt>What you gain <span class="tagline">sections 01-14 of this page</span></dt>
+          <dt>What you gain <span class="tagline">sections 01-15 of this page</span></dt>
           <dd>
             <p>Zero idle wakeups on a libev loop, PangoCairo text with per-script fallback and working HiDPI, per-workspace tiling, tab groups, a real launcher, a scalable switch panel, dynamic window rules, sound events, and the new utilities (<code>wmclipd</code>, <code>wmglyph</code>, <code>wmlock</code>, <code>wmsoundd</code>, <code>wmtouchd</code>). Every one of them is opt-in or stays out of the way, and every one is covered by a drive test.</p>
           </dd>
@@ -691,7 +727,7 @@ DisplayOnCommand = <span class="s">""</span>;</pre>
         <div class="frow">
           <dt>Why trust it <span class="tagline">measured, gated, changelogged</span></dt>
           <dd>
-            <p><code>next</code> is tracked against upstream 0.96.0 with 1,000+ commits on the branch. A cold boot stays within the 293 counted-reply budget, keymap prefetch excluded, and the idle loop at 0.0 wakeups/s, and the drive suite fails if either drifts (section 14). Non-compositor EWMH 1.5 behaviour is conformance-tested on a two-head server. <a href="https://github.com/wmaker-next/wmaker-next/blob/next/NEWS">NEWS</a> documents every release, feature by feature.</p>
+            <p><code>next</code> is tracked against upstream 0.96.0 with 1,000+ commits on the branch. A cold boot stays within the 293 counted-reply budget, keymap prefetch excluded, and the idle loop at 0.0 wakeups/s, and the drive suite fails if either drifts (section 15). Non-compositor EWMH 1.5 behaviour is conformance-tested on a two-head server. <a href="https://github.com/wmaker-next/wmaker-next/blob/next/NEWS">NEWS</a> documents every release, feature by feature.</p>
           </dd>
         </div>
       </dl>
