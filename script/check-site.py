@@ -5,6 +5,9 @@ Verifies, for every HTML file at the repo root:
   * start/end tag balance (ignoring void elements)
   * that every local href/src target exists on disk
   * that every in-page anchor (#frag) and cross-page anchor resolves
+  * that sitemap.xml is well-formed, lists exactly the canonical pages
+    (absolute https URLs on this host whose <link rel="canonical"> matches),
+    with parseable <lastmod> values, and that robots.txt points at it
 
 Exits non-zero on the first category of problems found. Run from the repo root.
 """
@@ -13,7 +16,13 @@ import glob
 import os
 import re
 import sys
+import xml.etree.ElementTree as ET
+from datetime import date, datetime
 from html.parser import HTMLParser
+from urllib.parse import urlparse
+
+SITE = "https://wmaker-next.github.io"
+SITEMAP_NS = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input",
@@ -84,6 +93,58 @@ def main():
             elif frag and target.endswith(".html") and target in ids \
                     and frag not in ids[target]:
                 problems.append("%s: missing anchor %s" % (page, attr))
+
+    # --- sitemap.xml / robots.txt (Googlebot must be able to fetch these) ---
+    locs = []
+    try:
+        root = ET.parse(os.path.join(ROOT, "sitemap.xml")).getroot()
+    except (OSError, ET.ParseError) as e:
+        problems.append("sitemap.xml: not well-formed XML (%s)" % e)
+        root = None
+    if root is not None:
+        if root.tag != SITEMAP_NS + "urlset":
+            problems.append("sitemap.xml: root is %r, expected urlset in "
+                            "sitemaps.org 0.9 namespace" % root.tag)
+        for url in root.iter(SITEMAP_NS + "url"):
+            loc = url.findtext(SITEMAP_NS + "loc", "").strip()
+            lastmod = url.findtext(SITEMAP_NS + "lastmod", "").strip()
+            locs.append(loc)
+            parsed = urlparse(loc)
+            if parsed.scheme != "https" or parsed.netloc != "wmaker-next.github.io" \
+                    or parsed.query or parsed.fragment:
+                problems.append("sitemap.xml: bad <loc> %r" % loc)
+                continue
+            try:
+                if "T" in lastmod:
+                    datetime.fromisoformat(lastmod.replace("Z", "+00:00"))
+                else:
+                    date.fromisoformat(lastmod)
+            except ValueError:
+                problems.append("sitemap.xml: bad <lastmod> %r for %s"
+                                % (lastmod, loc))
+            target = "index.html" if parsed.path == "/" else parsed.path.lstrip("/")
+            if target not in sources:
+                problems.append("sitemap.xml: <loc> %s has no page %s"
+                                % (loc, target))
+                continue
+            m = re.search(r'<link rel="canonical" href="([^"]+)"', sources[target])
+            if not m or m.group(1) != loc:
+                problems.append("sitemap.xml: <loc> %s != canonical of %s (%s)"
+                                % (loc, target, m.group(1) if m else None))
+        if len(locs) != len(set(locs)):
+            problems.append("sitemap.xml: duplicate <loc> entries")
+        for page, src in sources.items():
+            m = re.search(r'<link rel="canonical" href="([^"]+)"', src)
+            if m and m.group(1).startswith(SITE + "/") and m.group(1) not in locs:
+                problems.append("sitemap.xml: canonical page %s (%s) missing"
+                                % (page, m.group(1)))
+    try:
+        robots = open(os.path.join(ROOT, "robots.txt"), encoding="utf-8").read()
+    except OSError as e:
+        problems.append("robots.txt: unreadable (%s)" % e)
+    else:
+        if ("Sitemap: %s/sitemap.xml" % SITE) not in robots:
+            problems.append("robots.txt: no 'Sitemap: %s/sitemap.xml' line" % SITE)
 
     for w in warnings:
         print("warning: " + w)
