@@ -119,7 +119,7 @@
         </tbody>
       </table>
       <div class="note"><b>No libX11 or libXpm.</b> Everything runs over xcb and XPM is decoded in-tree, so neither libX11 nor libXpm is needed. Gettext for translations is optional.</div>
-      <div class="note"><b>Optional extras:</b> JPEG, PNG, TIFF and WebP extend <code>wrlib</code>'s loader set. <code>librsvg</code> (≥ 2.46, <code>--disable-svg</code>) adds SVG, <code>libjxl</code> adds JPEG XL and <code>libheif</code> (≥ 1.15, <code>--disable-heif</code>) adds HEIC and AVIF. <code>libarchive</code> lets <code>wmiv</code> open archives, <code>libstartup-notification</code> enables the launch-feedback path, PipeWire + <code>libsndfile</code> build <code>wmsoundd</code>, and <code>libinput</code> (≥ 1.19) + <code>libudev</code> build <code>wmtouchd</code>. <code>xcb-composite</code>, <code>xcb-damage</code> and <code>xcb-render</code> build the optional <code>wmcompd</code> compositor (<code>--enable-wmcompd=auto|yes|no</code>). <code>xcb-screensaver</code> and <code>xcb-dpms</code> add display-power awareness, <code>xcb-xinput</code> enables XInput2 raw events for cursor auto-hide (<code>--without-xcb-xinput</code> to disable), and <code>--enable-xkb-multilingual</code> builds the opt-in Accent Picker (<code>--enable-modelock</code> is a deprecated alias). See <a href="https://github.com/wmaker-next/wmaker-next/blob/next/INSTALL-WMAKER">INSTALL-WMAKER</a> for the complete, always-current list.</div>
+      <div class="note"><b>Optional extras:</b> JPEG, PNG, TIFF and WebP extend <code>wrlib</code>'s loader set. <code>librsvg</code> (≥ 2.46, <code>--disable-svg</code>) adds SVG, <code>libjxl</code> adds JPEG XL, <code>jxrlib</code> (≥ 1.3.1, <code>--disable-jxr</code>) adds JPEG XR, and <code>libheif</code> (≥ 1.15, <code>--disable-heif</code>) adds HEIC and AVIF. <code>libarchive</code> lets <code>wmiv</code> open archives, <code>libstartup-notification</code> enables the launch-feedback path, PipeWire + <code>libsndfile</code> build <code>wmsoundd</code>, and <code>libinput</code> (≥ 1.19) + <code>libudev</code> build <code>wmtouchd</code>. <code>xcb-composite</code>, <code>xcb-damage</code> and <code>xcb-render</code> build the optional <code>wmcompd</code> compositor (<code>--enable-wmcompd=auto|yes|no</code>). <code>xcb-screensaver</code> and <code>xcb-dpms</code> add display-power awareness, <code>xcb-xinput</code> enables XInput2 raw events for cursor auto-hide (<code>--without-xcb-xinput</code> to disable), and <code>--enable-xkb-multilingual</code> builds the opt-in Accent Picker (<code>--enable-modelock</code> is a deprecated alias). <code>dbus-1</code>, <code>alsa-lib</code> and <code>libddcutil</code> (<code>--enable-wmctrld-dbus</code>, <code>--enable-wmctrld-alsa</code> and <code>--enable-wmctrld-ddc</code>) build the matching parts of the optional <code>wmctrld</code> system-control helper (<code>--enable-wmctrld=auto|yes|no</code>), which also drives the external <code>wpctl</code> and <code>ddcutil</code> programs when present. See <a href="https://github.com/wmaker-next/wmaker-next/blob/next/INSTALL-WMAKER">INSTALL-WMAKER</a> for the complete, always-current list.</div>
     </section>
 
     <!-- ============ build ============ -->
@@ -178,7 +178,7 @@
           <dt>Window rules <span class="tagline">WMWindowAttributes</span></dt>
           <dd>
 <div class="wmwin term" data-copy-scope>
-  <div class="tbar"><span class="wbtn" title="Iconify">▨</span><span class="t">~/GNUstep/Defaults/WMWindowAttributes</span></div>
+  <div class="tbar"><span class="wbtn" title="Iconify">▨</span><span class="t">WMWindowAttributes</span></div>
   <div class="tbody">
 <pre>DynamicRules = (
   { MatchClass = <span class="s">"^Firefox$"</span>; MatchTitle = <span class="s">".*YouTube.*"</span>;
@@ -193,7 +193,7 @@
           <dt>Run dialog <span class="tagline">XDG completion</span></dt>
           <dd>
 <div class="wmwin term" data-copy-scope>
-  <div class="tbar"><span class="wbtn" title="Iconify">▨</span><span class="t">~/GNUstep/Defaults/WindowMaker</span></div>
+  <div class="tbar"><span class="wbtn" title="Iconify">▨</span><span class="t">WindowMaker</span></div>
   <div class="tbody">
 <pre>RunDialogXDGCompletion = YES;
 RunDialogDocumentPaths = (<span class="s">"~/Documents"</span>, <span class="s">"~/Downloads"</span>);</pre>

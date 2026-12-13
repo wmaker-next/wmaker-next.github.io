@@ -133,15 +133,21 @@
           </dd>
         </div>
         <div class="frow">
-          <dt>Modern image formats <span class="tagline">SVG · JPEG XL · HEIF · AVIF</span></dt>
+          <dt>Modern image formats <span class="tagline">SVG · JPEG XL · JPEG XR · HEIF · AVIF</span></dt>
           <dd>
-            <p>Window icons load natively from SVG at the target pixel size, with no raster pre-conversion and no blurry scaling. A freedesktop hicolor-theme fallback covers the rest, and the SVG loader is optional (<code>librsvg</code>, <code>--disable-svg</code>). <code>wrlib</code> also decodes JPEG XL when libjxl is present, and HEIC and AVIF when libheif (≥ 1.15) is (<code>--disable-heif</code>), with the same loaders serving icons, wallpapers, themes and <code>wmiv</code>.</p>
+            <p>Window icons load natively from SVG at the target pixel size, with no raster pre-conversion and no blurry scaling. A freedesktop hicolor-theme fallback covers the rest, and the SVG loader is optional (<code>librsvg</code>, <code>--disable-svg</code>). <code>wrlib</code> also decodes JPEG XL when libjxl is present, JPEG XR when a security-fixed jxrlib (≥ 1.3.1, <code>--disable-jxr</code>) is present, and HEIC and AVIF when libheif (≥ 1.15) is (<code>--disable-heif</code>), with the same loaders serving icons, wallpapers, themes and <code>wmiv</code>.</p>
           </dd>
         </div>
         <div class="frow">
           <dt>Workspace name as an OSD box <span class="tagline">one shared widget</span></dt>
           <dd>
             <p>The workspace name flashed on a switch is drawn in the same boxed style as the move/resize geometry readout and the key-chain prefix popup, from one shared OSD widget. Corner and edge positions anchor to the pointer head on multi-monitor layouts, so the popup follows the switch to the output it was triggered on.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>System control OSD <span class="tagline">wmctrld · brightness · volume · media</span></dt>
+          <dd>
+            <p>Screen brightness and contrast, audio volume and mute, and media playback share one transient on-screen frame per screen: an icon or local album art at the left (a local regular file of at most 4 MiB, never a remote URL), a bold title and status, and a bar for the adjusted value, a second bar for contrast, and track, artist and album for media. New bindings default to the standard keys (<code>BrightnessUpKey</code>/<code>BrightnessDownKey</code>, <code>VolumeUpKey</code>/<code>VolumeDownKey</code>/<code>VolumeMuteKey</code>, <code>MediaPlayPauseKey</code>/<code>MediaStopKey</code>/<code>MediaNextKey</code>/<code>MediaPrevKey</code>); contrast keys default to unbound, step keys repeat while held, and mute, play-pause and stop act once per press. The optional <code>wmctrld</code> helper does the work (sysfs backlight internally, <code>wpctl</code> against the default sink with an ALSA fallback for volume, MPRIS2 over the session bus for media, and libddcutil or the external <code>ddcutil</code> for external monitors) and reports the resulting state back over IPC, so nothing of it links into the window manager. Position, timeout and the media-art toggle are <code>SystemControlOSDPosition</code> (default center), <code>SystemControlOSDTimeout</code> and <code>SystemControlMediaArt</code>, also in the WPrefs expert options; scripts drive the same frame with the <code>osd-display</code>, <code>osd-audio</code>, <code>osd-media</code> and <code>osd-hide</code> IPC verbs. Run <code>wmctrld</code> bare to watch track and playback changes as they happen, or with <code>--no-media-watch</code> to skip watching players.</p>
           </dd>
         </div>
         <div class="frow">
@@ -344,6 +350,12 @@
           <dt>Find the pointer <span class="tagline">FindMouse · a ring, no compositor</span></dt>
           <dd>
             <p>A new <code>FindMouse</code> action draws a click-through ring around the pointer for a moment, coloured from the focused titlebar. Bind <code>FindMouseKey</code> or run <code>wmakermsg action FindMouse</code>. <code>FindMouseDuration</code> sets the lifetime (1 s default), and <code>FindMouseRadius</code> overrides the automatic size, which is one twelfth of the monitor's smaller side, clamped to 32–1024 px. Works without a compositor.</p>
+          </dd>
+        </div>
+        <div class="frow">
+          <dt>Screenshots, by mouse or keyboard <span class="tagline">partial capture · thumbnail</span></dt>
+          <dd>
+            <p>The three capture actions (portion, window, entire screen) save using <code>ScreenshotFileNameTemplate</code>. The preview thumbnail follows <code>ScreenshotThumbnailPosition</code> (default <code>bottomright</code>, <code>none</code> hides it). Partial capture also works from the keyboard: arrows move the caret (Shift for 1 px, Control for 50 px), Alt+arrows move the rectangle, <code>R</code> resets, Space or Return commits, Escape cancels.</p>
           </dd>
         </div>
         <div class="frow">
@@ -628,8 +640,9 @@ DisplayOnCommand = <span class="s">""</span>;</pre>
         <tbody>
           <tr><td><code>wmclipd</code></td><td>Clipboard daemon: keeps copies alive after the owning window closes (XFixes), mirrors PRIMARY to CLIPBOARD, offers screenshots on the clipboard, and keeps a bounded history ring behind a Super+V popup with pinning, deletion and TTL expiry (<code>--ttl 1h30m</code>, <code>--persist</code> to <code>$XDG_STATE_HOME</code>). The popup exports a saved entry's original bytes to a file or converts it to a Base64 data URI, and duplicate entries are dropped across the history</td></tr>
           <tr><td><code>wmcompd</code></td><td>Compositing daemon: Composite and XRender through cairo, making <code>_NET_WM_WINDOW_OPACITY</code> and ARGB windows real, with whole-window opacity, drop shadows and fullscreen unredirection. Owns <code>_NET_WM_CM_S&lt;n&gt;</code>. Optional, built when the xcb composite modules are present (<code>--enable-wmcompd=auto|yes|no</code>)</td></tr>
+          <tr><td><code>wmctrld</code></td><td>System control helper behind the brightness, volume and media OSD: sysfs backlight, <code>wpctl</code> (with ALSA fallback) for volume, MPRIS2 over D-Bus for media players, and libddcutil or the external <code>ddcutil</code> for external monitors. Reports the resulting state back over IPC so the frame always shows the real value; run bare it watches track and playback changes (<code>--no-media-watch</code> skips that). Optional (<code>--enable-wmctrld=auto|yes|no</code>, with <code>-dbus</code>, <code>-alsa</code> and <code>-ddc</code> sub-switches)</td></tr>
           <tr><td><code>wmglyph</code></td><td>Unicode glyph selector: emoji-picker-style browser over the Unicode 18.0.0 names list: search field, block dropdown, pagination. Clicking copies to both PRIMARY and CLIPBOARD</td></tr>
-          <tr><td><code>wmiv</code></td><td>A quick image viewer on wrlib: modern formats (SVG, JPEG XL, HEIF) at native size, multi-frame files, and images inside archive files via libarchive</td></tr>
+          <tr><td><code>wmiv</code></td><td>A quick image viewer on wrlib: modern formats (SVG, JPEG XL, JPEG XR, HEIF) at native size, multi-frame files, and images inside archive files via libarchive</td></tr>
           <tr><td><code>wmlock</code></td><td>Screen locker: grayscaled stack-blurred snapshot of your desktop as the cover, keyboard-only PAM prompt reparented inside it, grabs held for the lock's whole lifetime, best-effort OOM/mlock/VT hardening</td></tr>
           <tr><td><code>wmsoundd</code></td><td>Sound event player: subscribes to the IPC stream and plays the <code>WMSound</code> domain's files through PipeWire</td></tr>
           <tr><td><code>wmtouchd</code></td><td>Touchpad gesture daemon: reads three- to five-finger swipes and two- to five-finger pinches through libinput and delivers them as actions, mapped in the <code>WMTouch</code> domain. <code>--check</code> validates the names without executing anything (optional, <code>--with-libinput</code>)</td></tr>
@@ -653,6 +666,7 @@ DisplayOnCommand = <span class="s">""</span>;</pre>
           <tr><td><code>set-viewport</code></td><td>pan a floating workspace to (X, Y)</td></tr>
           <tr><td><code>dock-launch SLOT</code></td><td>launch the docked application at slot SLOT. The slot counts along the dock's edge (X on top/bottom docks, Y on left/right)</td></tr>
           <tr><td><code>play-sound</code></td><td>emit a sound event on demand</td></tr>
+          <tr><td><code>osd-display / osd-audio / osd-media / osd-hide</code></td><td>show the system control OSD frame directly: brightness and optional contrast percentages (or a label, <code>-</code> for absent), volume and mute state, or media state with title, artist, album and local art path; <code>osd-hide display|audio|media|all</code> dismisses it. One shared frame per screen, latest command wins</td></tr>
           <tr><td><code>display-power</code></td><td>blank / unblank the display, emitting the <code>display_power</code> event with source <code>ipc</code></td></tr>
           <tr><td><code>kill-session</code> / <code>reconfigure</code> / <code>restart</code> / <code>exit</code> / <code>info</code></td><td>the classics, now over the socket, and <code>info</code> also lists every action name</td></tr>
           <tr><td><code>get_version</code> / <code>get_workspaces</code> / <code>get_windows</code> / <code>get_window_tree</code> / <code>send_tick</code></td><td>typed queries for scripts and pagers. <code>get_window_tree</code> dumps applications, tab groups, stacking, dock slots, geometry, PIDs and state flags as JSON with no X round-trips, and <code>--json</code> converts any reply</td></tr>
@@ -727,7 +741,7 @@ DisplayOnCommand = <span class="s">""</span>;</pre>
         <div class="frow">
           <dt>Why trust it <span class="tagline">measured, gated, changelogged</span></dt>
           <dd>
-            <p><code>next</code> is tracked against upstream 0.96.0 with 1,000+ commits on the branch. A cold boot stays within the 293 counted-reply budget, keymap prefetch excluded, and the idle loop at 0.0 wakeups/s, and the drive suite fails if either drifts (section 15). Non-compositor EWMH 1.5 behaviour is conformance-tested on a two-head server. <a href="https://github.com/wmaker-next/wmaker-next/blob/next/NEWS">NEWS</a> documents every release, feature by feature.</p>
+            <p><code>next</code> is tracked against upstream 0.96.0 with 1,400+ commits on the branch. A cold boot stays within the 293 counted-reply budget, keymap prefetch excluded, and the idle loop at 0.0 wakeups/s, and the drive suite fails if either drifts (section 15). Non-compositor EWMH 1.5 behaviour is conformance-tested on a two-head server. <a href="https://github.com/wmaker-next/wmaker-next/blob/next/NEWS">NEWS</a> documents every release, feature by feature.</p>
           </dd>
         </div>
       </dl>

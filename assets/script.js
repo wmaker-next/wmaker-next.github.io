@@ -121,27 +121,51 @@
         title: "graphite · monochrome",
         caption: "a monochrome graphite desktop, gray icons throughout",
         alt: "Window Maker: next desktop in strict monochrome: silver-gray frames, black terminals with white text and grayscale dock icons over a dark wavy grayscale wallpaper, in the Graphite theme"
+      },
+      {
+        base: "assets/rice-rosepine", png: "assets/rice-rosepine.png",
+        title: "rosé pine · wmclipd popup",
+        caption: "muted rose and pine shades, clipboard history popup over the editor",
+        alt: "Window Maker: next desktop in the muted Rosé Pine theme: a vim window editing osdparse.c over a rose and pine gradient wallpaper, the wmclipd clipboard history popup listing five captured entries over the editor, a fetch window bottom right, and the wmctrld volume OSD frame with speaker icon and level bar anchored at the bottom center edge"
+      },
+      {
+        base: "assets/rice-catppuccin", png: "assets/rice-catppuccin.png",
+        title: "catppuccin · find",
+        caption: "the Find run dialog popup lists matching applications, in Catppuccin Mocha",
+        alt: "Window Maker: next desktop in the Catppuccin Mocha theme: a vim window editing dialog_run.c, the Find run dialog open with its completion popup listing matching applications with icons, and a fetch window at right"
       }
     ];
-    var pick = Math.floor(Math.random() * shots.length);
-    try {
-      var last = +window.sessionStorage.getItem("heroShot");
-      if (shots.length > 1 && last === pick) pick = (pick + 1) % shots.length;
-      window.sessionStorage.setItem("heroShot", String(pick));
-    } catch (e) { /* sessionStorage unavailable */ }
-    var shot = shots[pick];
-    var sizes = "(max-width: 960px) 100vw, 470px";
-    var srcset = function (ext) {
-      return shot.base + "-480." + ext + " 480w, " + shot.base + "-960." + ext + " 960w, " + shot.base + "-1920." + ext + " 1920w";
-    };
-    heroPic.innerHTML =
-      '<source type="image/avif" sizes="' + sizes + '" srcset="' + srcset("avif") + '">' +
-      '<source type="image/webp" sizes="' + sizes + '" srcset="' + srcset("webp") + '">' +
-      '<img src="' + shot.png + '" width="1920" height="1080" loading="eager" decoding="async" alt="' + shot.alt + '">';
-    var heroCaption = document.getElementById("heroCaption");
-    if (heroCaption) heroCaption.textContent = "fig. 1: " + shot.caption;
-    var heroTitle = document.getElementById("heroTitle");
-    if (heroTitle) heroTitle.textContent = shot.title;
+    var appliedPick = -1;
+    function showRandomShot() {
+      var pick = Math.floor(Math.random() * shots.length);
+      try {
+        var last = +window.sessionStorage.getItem("heroShot");
+        if (shots.length > 1 && (last === pick || pick === appliedPick)) pick = (pick + 1) % shots.length;
+        window.sessionStorage.setItem("heroShot", String(pick));
+      } catch (e) { /* sessionStorage unavailable */ }
+      if (pick === appliedPick && shots.length > 1) pick = (pick + 1) % shots.length;
+      appliedPick = pick;
+      var shot = shots[pick];
+      var sizes = "(max-width: 960px) 100vw, 470px";
+      var srcset = function (ext) {
+        return shot.base + "-480." + ext + " 480w, " + shot.base + "-960." + ext + " 960w, " + shot.base + "-1920." + ext + " 1920w";
+      };
+      heroPic.innerHTML =
+        '<source type="image/avif" sizes="' + sizes + '" srcset="' + srcset("avif") + '">' +
+        '<source type="image/webp" sizes="' + sizes + '" srcset="' + srcset("webp") + '">' +
+        '<img src="' + shot.png + '" width="1920" height="1080" loading="eager" decoding="async" alt="' + shot.alt + '">';
+      var heroCaption = document.getElementById("heroCaption");
+      if (heroCaption) heroCaption.textContent = "fig. 1: " + shot.caption;
+      var heroTitle = document.getElementById("heroTitle");
+      if (heroTitle) heroTitle.textContent = shot.title;
+    }
+    showRandomShot();
+    /* Firefox restores pages (back/forward, session restore) from the
+       back-forward cache without re-running this script, which froze
+       the rice; re-pick when a persisted pageshow restores the page. */
+    window.addEventListener("pageshow", function (e) {
+      if (e.persisted) showRandomShot();
+    });
   }
 
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
