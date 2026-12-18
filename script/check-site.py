@@ -7,7 +7,8 @@ Verifies, for every HTML file at the repo root:
   * that every in-page anchor (#frag) and cross-page anchor resolves
   * that sitemap.xml is well-formed, lists exactly the canonical pages
     (absolute https URLs on this host whose <link rel="canonical"> matches),
-    with parseable <lastmod> values, and that robots.txt points at it
+    with parseable <lastmod> values, that sitemap.txt lists the same URLs,
+    and that robots.txt points at both
 
 Exits non-zero on the first category of problems found. Run from the repo root.
 """
@@ -94,7 +95,7 @@ def main():
                     and frag not in ids[target]:
                 problems.append("%s: missing anchor %s" % (page, attr))
 
-    # --- sitemap.xml / robots.txt (Googlebot must be able to fetch these) ---
+    # --- sitemap.xml / sitemap.txt / robots.txt (Googlebot must be able to fetch these) ---
     locs = []
     try:
         root = ET.parse(os.path.join(ROOT, "sitemap.xml")).getroot()
@@ -138,6 +139,22 @@ def main():
             if m and m.group(1).startswith(SITE + "/") and m.group(1) not in locs:
                 problems.append("sitemap.xml: canonical page %s (%s) missing"
                                 % (page, m.group(1)))
+    txt_locs = None
+    try:
+        txt = open(os.path.join(ROOT, "sitemap.txt"), encoding="utf-8").read()
+    except OSError as e:
+        problems.append("sitemap.txt: unreadable (%s)" % e)
+    else:
+        txt_locs = [line.strip() for line in txt.splitlines() if line.strip()]
+        if len(txt_locs) != len(set(txt_locs)):
+            problems.append("sitemap.txt: duplicate URLs")
+        if root is not None and set(txt_locs) != set(locs):
+            missing = sorted(set(locs) - set(txt_locs))
+            extra = sorted(set(txt_locs) - set(locs))
+            if missing:
+                problems.append("sitemap.txt: missing URLs %s" % missing)
+            if extra:
+                problems.append("sitemap.txt: extra URLs %s" % extra)
     try:
         robots = open(os.path.join(ROOT, "robots.txt"), encoding="utf-8").read()
     except OSError as e:
@@ -145,6 +162,8 @@ def main():
     else:
         if ("Sitemap: %s/sitemap.xml" % SITE) not in robots:
             problems.append("robots.txt: no 'Sitemap: %s/sitemap.xml' line" % SITE)
+        if ("Sitemap: %s/sitemap.txt" % SITE) not in robots:
+            problems.append("robots.txt: no 'Sitemap: %s/sitemap.txt' line" % SITE)
 
     for w in warnings:
         print("warning: " + w)
